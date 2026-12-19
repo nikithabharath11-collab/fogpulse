@@ -1,0 +1,26 @@
+{
+  "name": "fogpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FogPulse — winter radiation-fog delay cascade simulator and festive rerouting system for India's rail and flight network.",
+  "scripts": {
+    "dev": "next dev --port 43123",
+    "build": "next build",
+    "start": "next start --port 43123",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
