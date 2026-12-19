@@ -34,9 +34,31 @@ button {
 }
 button.active, button:hover { border-color: var(--gold); }
 button.danger { background: #3a1820; border-color: #7f3040; }
+.button-link {
+  border: 1px solid var(--line);
+  background: #132033;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  text-decoration: none;
+}
+.timeline { margin: 8px 0 12px; }
+.timeline-head, .timeline-scale { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.timeline input { width: 100%; }
+.timeline-scale { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+.reunion-list { list-style: none; padding: 0; display: grid; gap: 10px; }
+.reunion-list li { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; }
+.reunion-list li.bottleneck { border-color: #7f3040; background: rgba(251, 113, 133, 0.08); }
+.reunion-list span, .reunion-list em { color: var(--muted); }
 
 .shell { width: min(1440px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 60px; }
-.topbar { display: flex; justify-content: space-between; gap: 24px; align-items: end; }
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 24px;
+  align-items: end;
+}
+.topbar .tabs { grid-column: 1 / -1; }
 .eyebrow { color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.75rem; margin: 0 0 8px; }
 h1, h2, h3 { font-family: var(--font-display), serif; font-weight: 560; margin: 0; }
 h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 0.9; }

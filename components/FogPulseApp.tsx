@@ -4,12 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { AgentTrace } from "@/components/AgentTrace";
 import { AwsView } from "@/components/AwsView";
 import { DelayChart } from "@/components/DelayChart";
+import { FogTimeline } from "@/components/FogTimeline";
 import { IndiaFogMap } from "@/components/IndiaFogMap";
+import { ReunionPanel } from "@/components/ReunionPanel";
 import { HUBS, HUB_BY_ID } from "@/lib/hubs";
 import { FESTIVE_TRIPS } from "@/lib/trips";
 import type { HubId, SimulationResponse, WeatherMode } from "@/lib/types";
 
-type Tab = "corridor" | "trip" | "aws";
+type Tab = "corridor" | "trip" | "reunion" | "aws";
 
 export function FogPulseApp() {
   const [tab, setTab] = useState<Tab>("corridor");
@@ -21,10 +23,12 @@ export function FogPulseApp() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [awsStatus, setAwsStatus] = useState<Parameters<typeof AwsView>[0]["status"]>(null);
+  const [hour, setHour] = useState(6);
+  const [playing, setPlaying] = useState(false);
 
   const trip = FESTIVE_TRIPS.find((item) => item.id === tripId) ?? FESTIVE_TRIPS[0];
 
-  async function run(nextMode = weatherMode, nextOverrides = overrides, nextTrip = tripId) {
+  async function run(nextMode = weatherMode, nextOverrides = overrides, nextTrip = tripId, nextHour = hour) {
     setLoading(true);
     setError(null);
     try {
@@ -37,6 +41,7 @@ export function FogPulseApp() {
           seed: 24122026,
           severityOverrides: nextOverrides,
           tripId: nextTrip,
+          hourIst: nextHour,
         }),
       });
       const data = await response.json();
@@ -57,14 +62,28 @@ export function FogPulseApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const selectedFog = result?.fog.find((item) => item.hubId === selected);
-  const selectedWeather = result?.weather.find((item) => item.hubId === selected);
-  const denseCount = result?.fog.filter((item) => item.index >= 68).length ?? 0;
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => {
+      setHour((current) => (current + 1) % 24);
+    }, 700);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  const frame = result?.timeline.find((item) => item.hour === hour);
+  const viewFog = frame?.fog ?? result?.fog ?? [];
+  const viewWeather = frame?.weather ?? result?.weather ?? [];
+  const viewCorridors = frame?.corridors ?? result?.corridors ?? [];
+  const viewBottlenecks = frame?.bottlenecks ?? result?.bottlenecks ?? [];
+  const viewDelay = frame?.networkDelay ?? result?.networkDelay;
+  const selectedFog = viewFog.find((item) => item.hubId === selected);
+  const selectedWeather = viewWeather.find((item) => item.hubId === selected);
+  const denseCount = viewFog.filter((item) => item.index >= 68).length;
 
   const survival = result?.trip?.connectionSurvival ?? 0;
   const rerouteSurvival = result?.reroute?.simulation.connectionSurvival ?? 0;
 
-  const hubRows = useMemo(() => result?.fog ?? [], [result]);
+  const hubRows = useMemo(() => viewFog, [viewFog]);
 
   return (
     <main className="shell">
@@ -79,16 +98,21 @@ export function FogPulseApp() {
         <nav className="tabs" aria-label="FogPulse views">
           <button className={tab === "corridor" ? "active" : ""} onClick={() => setTab("corridor")}>Fog corridor</button>
           <button className={tab === "trip" ? "active" : ""} onClick={() => setTab("trip")}>Festive reroute</button>
+          <button className={tab === "reunion" ? "active" : ""} onClick={() => setTab("reunion")}>Family reunion</button>
           <button className={tab === "aws" ? "active" : ""} onClick={() => setTab("aws")}>AWS telemetry</button>
         </nav>
+        <div className="button-row">
+          <a className="button-link" href="/api/brief?format=markdown">Export Travel Survival Brief</a>
+          <a className="button-link" href="/api/brief?format=json">JSON snapshot</a>
+        </div>
       </header>
 
       <section className="metrics">
         <Metric label="Dense-fog hubs" value={`${denseCount} / 12`} />
-        <Metric label="Network P90 delay" value={result ? `${result.networkDelay.p90} min` : "—"} />
+        <Metric label="Network P90 delay" value={viewDelay ? `${viewDelay.p90} min` : "—"} />
         <Metric label="Trip survival" value={result?.trip ? `${(survival * 100).toFixed(1)}%` : "—"} />
         <Metric label="Reroute survival" value={result?.reroute ? `${(rerouteSurvival * 100).toFixed(1)}%` : "—"} />
-        <Metric label="Bottleneck" value={result?.bottlenecks[0]?.name ?? "—"} />
+        <Metric label="Bottleneck" value={viewBottlenecks[0]?.name ?? "—"} />
       </section>
 
       {error ? <p className="error">{error}</p> : null}
@@ -144,7 +168,29 @@ export function FogPulseApp() {
               <p>Solid lines are rail. Dashed lines are flights. Colour tracks P50 cascade delay.</p>
             </div>
             {result ? (
-              <IndiaFogMap fog={result.fog} corridors={result.corridors} selected={selected} onSelect={setSelected} />
+              <FogTimeline
+                hour={hour}
+                playing={playing}
+                frames={result.timeline}
+                safestLabel={result.safestDepartureWindow.label}
+                onHour={(next) => {
+                  setPlaying(false);
+                  setHour(next);
+                }}
+                onCommit={(next) => {
+                  setHour(next);
+                  void run(weatherMode, overrides, tripId, next);
+                }}
+                onTogglePlay={() => {
+                  setPlaying((value) => {
+                    if (value) void run(weatherMode, overrides, tripId, hour);
+                    return !value;
+                  });
+                }}
+              />
+            ) : null}
+            {result ? (
+              <IndiaFogMap fog={viewFog} corridors={viewCorridors} selected={selected} onSelect={setSelected} />
             ) : (
               <div className="map-placeholder" />
             )}
@@ -164,7 +210,7 @@ export function FogPulseApp() {
             ) : null}
             <h3>Bottleneck ranking</h3>
             <ol className="rank">
-              {(result?.bottlenecks ?? []).slice(0, 6).map((item) => (
+              {viewBottlenecks.slice(0, 6).map((item) => (
                 <li key={item.hubId}>
                   <button onClick={() => setSelected(item.hubId)}>{item.name}</button>
                   <span>{item.score}</span>
@@ -242,6 +288,8 @@ export function FogPulseApp() {
           </article>
         </section>
       ) : null}
+
+      {tab === "reunion" && result ? <ReunionPanel reunion={result.reunion} hourIst={result.hourIst} /> : null}
 
       {tab === "aws" ? <AwsView status={awsStatus} trace={result?.trace ?? []} engine={result?.engine ?? "node-local"} /> : null}
     </main>

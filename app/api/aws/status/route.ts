@@ -7,10 +7,16 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   let template = "";
+  let strands = "";
   try {
     template = await readFile(path.join(process.cwd(), "infrastructure", "template.yaml"), "utf8");
   } catch {
     template = "SAM template is packaged at infrastructure/template.yaml.";
+  }
+  try {
+    strands = await readFile(path.join(process.cwd(), "backend", "agents", "strands_orchestrator.py"), "utf8");
+  } catch {
+    strands = "Strands orchestrator is packaged at backend/agents/strands_orchestrator.py.";
   }
 
   return NextResponse.json({
@@ -28,5 +34,6 @@ export async function GET() {
     ],
     ledger: getAwsLedger(),
     template,
+    strands,
   });
 }

@@ -351,6 +351,12 @@ appendServices("LKO", "DEL", "rail", [
 appendServices("VNS", "LKO", "rail", [
   { id: "VB-22415", name: "22415 Vande Bharat", mode: "rail", from: "VNS", to: "LKO", depMin: 6 * 60 + 20, arrMin: 10 * 60 + 15, dayOffset: 0 },
 ]);
+appendServices("BLR", "DEL", "flight", [
+  { id: "6E-4418", name: "6E 4418 BLR–DEL reunion bank", mode: "flight", from: "BLR", to: "DEL", depMin: 15 * 60 + 30, arrMin: 18 * 60 + 20, dayOffset: 0 },
+]);
+appendServices("CCU", "DEL", "flight", [
+  { id: "6E-5520", name: "6E 5520 CCU–DEL reunion bank", mode: "flight", from: "CCU", to: "DEL", depMin: 15 * 60 + 40, arrMin: 18 * 60 + 5, dayOffset: 0 },
+]);
 appendServices("CNB", "DEL", "rail", [
   { id: "SH-12009", name: "12009 Kanpur Shatabdi", mode: "rail", from: "CNB", to: "DEL", depMin: 10 * 60 + 40, arrMin: 15 * 60 + 50, dayOffset: 0 },
   { id: "VB-22435", name: "22435 Vande Bharat", mode: "rail", from: "CNB", to: "DEL", depMin: 15 * 60, arrMin: 20 * 60 + 10, dayOffset: 0 },

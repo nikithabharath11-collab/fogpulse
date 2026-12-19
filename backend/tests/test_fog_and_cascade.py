@@ -17,6 +17,25 @@ def test_severe_kanpur_is_zero_visibility_fog():
     assert severity["BLR"] < 25
 
 
+def test_diurnal_peak_and_burnoff():
+    from shared.diurnal import radiation_fog_intensity
+
+    assert radiation_fog_intensity(6) > radiation_fog_intensity(1)
+    assert radiation_fog_intensity(6) > radiation_fog_intensity(16)
+    assert radiation_fog_intensity(16) < radiation_fog_intensity(10.5)
+
+
+def test_reunion_joint_arrival_and_coordinated_lift():
+    from shared.reunion import simulate_reunion
+
+    severity, visibility = _scene()
+    result = simulate_reunion(severity, visibility, 300, 21)
+    lowest = min(item["onTimeProbability"] for item in result["travelers"])
+    assert result["jointArrivalProbability"] <= lowest + 1e-9
+    assert result["bottleneckTravelerId"] == "lko"
+    assert result["coordinatedJointProbability"] > result["jointArrivalProbability"]
+
+
 def test_reroute_beats_tight_kanpur_connection():
     severity, visibility = _scene()
     original = simulate_trip(ORIGINAL, severity, visibility, 400, 11)

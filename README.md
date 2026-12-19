@@ -35,6 +35,12 @@ flowchart LR
 
 The published web app runs a TypeScript engine with no secrets. The same physics and cascade also ship as Python Lambdas. Set `AWS_API_URL` to the SAM API to send `/simulate` through API Gateway.
 
+## Standout features
+
+- **24-hour radiation-fog time-lapse.** Scrub or play Christmas Eve from 00:00 to 23:00 IST. The curve thickens after midnight, peaks from 04:00 to 08:30 across the Indo-Gangetic plain, and burns off after 10:30, updating visibility, fog overlays, corridor delays, and the safest departure window.
+- **Family Reunion Sync.** Bengaluru, Mumbai, Kolkata, and Lucknow converge on New Delhi for Christmas Eve 20:00 IST. Monte Carlo trials score joint on-time arrival, name the bottleneck traveler, and apply a coordinated Strands reroute.
+- **S3 survival brief and code drawer.** Export the same JSON/Markdown payload archived to `fogpulse-simulation-snapshots`, and inspect the Strands orchestrator and SAM template in the AWS view.
+
 ## What the demo shows
 
 - Live Open-Meteo visibility, temperature, dew point, humidity, and wind for New Delhi, Lucknow, Kanpur, Varanasi, Agra, Jaipur, Chandigarh, Amritsar, Patna, Kolkata, Bengaluru, and Mumbai. If the API is unreachable, FogPulse falls back to Dec 20 cold-wave telemetry.
@@ -125,7 +131,7 @@ npm test
 cd backend && PYTHONPATH=. pytest -q
 ```
 
-The TypeScript tests cover the fog index, slider overrides, Monte Carlo determinism, P90 ≥ P50, and the Christmas Eve Kanpur connection collapsing under a severe cold wave while the buffered reroute holds. The Python tests cover the same physics and cascade used by Lambda.
+The TypeScript tests cover the fog index, slider overrides, Monte Carlo determinism, P90 ≥ P50, the Christmas Eve Kanpur connection collapsing under a severe cold wave while the buffered reroute holds, the 24-hour radiation-fog curve, and Family Reunion Sync joint arrival. The Python tests cover the same physics, cascade, diurnal peak and burn-off, and joint reunion score used by Lambda.
 
 ## AI coding tool disclosure
 

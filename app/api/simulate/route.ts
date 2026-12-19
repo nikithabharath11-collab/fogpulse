@@ -35,6 +35,7 @@ export async function POST(request: Request) {
     destination: body.destination && isHubId(body.destination) ? body.destination : undefined,
     via: body.via && isHubId(body.via) ? body.via : "",
     date: typeof body.date === "string" ? body.date.slice(0, 12) : undefined,
+    hourIst: typeof body.hourIst === "number" ? body.hourIst : 6,
   };
 
   const awsApi = process.env.AWS_API_URL;

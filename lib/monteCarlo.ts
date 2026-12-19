@@ -86,17 +86,19 @@ export function simulateCorridor(
   visibility: Record<HubId, number>,
   trials: number,
   seed: number,
+  clockMin?: number,
 ): CorridorSimulation {
   const corridor = CORRIDORS.find((item) => item.id === corridorId);
   if (!corridor) {
     throw new Error(`Unknown corridor ${corridorId}`);
   }
   const service = corridor.services[0];
+  const depMin = clockMin ?? service.depMin;
   const rand = mulberry32(seed ^ hash(corridorId));
   const delays: number[] = [];
   let disrupted = 0;
   for (let i = 0; i < trials; i += 1) {
-    const sample = sampleLegDelay(rand, corridor.mode, corridor.from, corridor.to, service.depMin, severity, visibility);
+    const sample = sampleLegDelay(rand, corridor.mode, corridor.from, corridor.to, depMin, severity, visibility);
     const delay = sample.cancelled ? 360 : sample.delayMin;
     delays.push(delay);
     if (sample.cancelled || delay >= 45) disrupted += 1;
@@ -118,9 +120,10 @@ export function simulateNetwork(
   visibility: Record<HubId, number>,
   trials: number,
   seed: number,
+  clockMin?: number,
 ): { corridors: CorridorSimulation[]; bottlenecks: Bottleneck[]; networkDelay: DelayPercentiles } {
   const corridors = CORRIDORS.map((corridor, index) =>
-    simulateCorridor(corridor.id, severity, visibility, trials, seed + index * 17),
+    simulateCorridor(corridor.id, severity, visibility, trials, seed + index * 17, clockMin),
   );
 
   const hubDelay = new Map<HubId, number[]>();

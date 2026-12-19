@@ -20,8 +20,10 @@ from typing import Any
 from strands import Agent, tool
 
 from shared.aws import client
+from shared.diurnal import project_observation
 from shared.fog_physics import radiation_fog_severity
 from shared.monte_carlo import ORIGINAL, REROUTE, corridor_snapshot, simulate_trip
+from shared.reunion import simulate_reunion
 from shared.weather import load_weather
 
 TRACE: list[dict[str, Any]] = []
@@ -104,6 +106,29 @@ def rank_multimodal_reroutes(cascade_json: str, trials: int = 800) -> str:
 
 
 @tool
+def sync_family_reunion(cascade_json: str, trials: int = 400) -> str:
+    """Score joint on-time arrival for travelers converging on Delhi and propose a coordinated plan.
+
+    Args:
+        cascade_json: JSON payload containing severity and visibility maps.
+        trials: Monte Carlo trial count for the joint arrival score.
+    """
+    payload = json.loads(cascade_json)
+    reunion = simulate_reunion(payload["severity"], payload["visibility"], max(100, min(800, int(trials))))
+    _trace(
+        "Festive Rerouting Agent",
+        "sync_family_reunion",
+        (
+            f"Joint arrival {reunion['jointArrivalProbability']:.3f} → "
+            f"coordinated {reunion['coordinatedJointProbability']:.3f}. "
+            f"Bottleneck {reunion['bottleneckTravelerId']}."
+        ),
+        {"service": "Lambda", "action": "Invoke"},
+    )
+    return json.dumps({**payload, "reunion": reunion})
+
+
+@tool
 def dynamodb_put_corridor(cascade_json: str) -> str:
     """Write latest hub fog items to the FogPulseCorridors table.
 
@@ -164,6 +189,7 @@ def _maybe_llm_narration(summary: str) -> str | None:
             compute_radiation_fog_index,
             run_monte_carlo_cascade,
             rank_multimodal_reroutes,
+            sync_family_reunion,
             dynamodb_put_corridor,
             s3_archive_snapshot,
         ],
@@ -175,28 +201,53 @@ def _maybe_llm_narration(summary: str) -> str | None:
     return str(agent(summary))
 
 
-def run_orchestration(mode: str = "severe", trials: int = 800, run_id: str = "local") -> dict[str, Any]:
+def run_orchestration(
+    mode: str = "severe",
+    trials: int = 800,
+    run_id: str = "local",
+    hour_ist: int = 6,
+) -> dict[str, Any]:
     """Run the three-agent pipeline and return results plus the execution trace."""
     TRACE.clear()
-    telemetry = fetch_hub_telemetry(mode=mode)
-    fog = compute_radiation_fog_index(telemetry_json=telemetry)
+    hour = max(0, min(23, int(hour_ist)))
+    telemetry = json.loads(fetch_hub_telemetry(mode=mode))
+    telemetry["observations"] = [project_observation(row, hour) for row in telemetry["observations"]]
+    fog = compute_radiation_fog_index(telemetry_json=json.dumps(telemetry))
     cascade = run_monte_carlo_cascade(fog_json=fog, trials=trials)
     ranked = rank_multimodal_reroutes(cascade_json=cascade, trials=trials)
-    stored = dynamodb_put_corridor(cascade_json=ranked)
-    archive = s3_archive_snapshot(cascade_json=stored, run_id=run_id)
+    synced = sync_family_reunion(cascade_json=ranked, trials=min(trials, 400))
+    stored = dynamodb_put_corridor(cascade_json=synced)
     payload = json.loads(stored)
+    snapshot = {
+        "bucket": "fogpulse-simulation-snapshots",
+        "key": f"snapshots/{run_id}.json",
+        "contentType": "application/json",
+        "runId": run_id,
+        "weatherMode": mode,
+        "weatherSource": telemetry["source"],
+        "hourIst": hour,
+        "fog": payload["fog"],
+        "original": payload["original"],
+        "reroute": payload["reroute"],
+        "reunion": payload["reunion"],
+    }
+    archive = s3_archive_snapshot(cascade_json=json.dumps(snapshot), run_id=run_id)
     narration = _maybe_llm_narration(
         f"Original survival {payload['original']['connectionSurvival']}, "
-        f"reroute survival {payload['reroute']['connectionSurvival']}."
+        f"reroute survival {payload['reroute']['connectionSurvival']}, "
+        f"reunion joint {payload['reunion']['jointArrivalProbability']}."
     )
     return {
         "runId": run_id,
         "engine": "aws-sam",
-        "weatherSource": json.loads(fog)["source"],
+        "weatherSource": telemetry["source"],
+        "hourIst": hour,
         "fog": payload["fog"],
         "original": payload["original"],
         "reroute": payload["reroute"],
+        "reunion": payload["reunion"],
         "archive": json.loads(archive),
+        "snapshot": snapshot,
         "trace": list(TRACE),
         "narration": narration,
         "strands": True,

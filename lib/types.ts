@@ -174,6 +174,42 @@ export interface AwsLedgerEntry {
   detail: string;
 }
 
+export interface TimelineFrame {
+  hour: number;
+  fog: FogAssessment[];
+  weather: WeatherObservation[];
+  corridors: CorridorSimulation[];
+  bottlenecks: Bottleneck[];
+  networkDelay: DelayPercentiles;
+  fogBeltMean: number;
+  denseHubs: number;
+}
+
+export interface ReunionTravelerResult {
+  id: string;
+  name: string;
+  origin: HubId;
+  serviceIds: string[];
+  onTimeProbability: number;
+  arrivalP50: number;
+  arrivalP90: number;
+  plannedArrivalMin: number;
+}
+
+export interface ReunionSummary {
+  destination: HubId;
+  targetLabel: string;
+  targetMin: number;
+  trials: number;
+  jointArrivalProbability: number;
+  coordinatedJointProbability: number;
+  jointLift: number;
+  bottleneckTravelerId: string;
+  travelers: ReunionTravelerResult[];
+  coordinated: ReunionTravelerResult[];
+  rationale: string;
+}
+
 export interface SimulationRequest {
   weatherMode: WeatherMode;
   trials?: number;
@@ -184,6 +220,7 @@ export interface SimulationRequest {
   destination?: HubId;
   via?: HubId | "";
   date?: string;
+  hourIst?: number;
 }
 
 export interface SimulationResponse {
@@ -204,4 +241,9 @@ export interface SimulationResponse {
   awsLedger: AwsLedgerEntry[];
   trials: number;
   seed: number;
+  hourIst: number;
+  timeline: TimelineFrame[];
+  safestDepartureWindow: { startHour: number; endHour: number; label: string; meanIndex: number };
+  reunion: ReunionSummary;
+  snapshotKey: string;
 }

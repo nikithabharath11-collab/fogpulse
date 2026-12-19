@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { AwsLedgerEntry, TraceStep } from "@/lib/types";
 
 interface AwsStatus {
@@ -9,6 +10,7 @@ interface AwsStatus {
   stack: Array<{ service: string; role: string }>;
   ledger: AwsLedgerEntry[];
   template: string;
+  strands: string;
 }
 
 export function AwsView({
@@ -20,6 +22,7 @@ export function AwsView({
   trace: TraceStep[];
   engine: string;
 }) {
+  const [drawer, setDrawer] = useState<"sam" | "strands">("sam");
   return (
     <section className="aws-view">
       <div className="aws-hero">
@@ -88,8 +91,16 @@ export function AwsView({
       </article>
 
       <article>
-        <h3>SAM template inspector</h3>
-        <pre className="template">{status?.template ?? "Loading infrastructure/template.yaml…"}</pre>
+        <div className="button-row">
+          <button type="button" className={drawer === "sam" ? "active" : ""} onClick={() => setDrawer("sam")}>SAM template.yaml</button>
+          <button type="button" className={drawer === "strands" ? "active" : ""} onClick={() => setDrawer("strands")}>Strands orchestrator</button>
+        </div>
+        <h3>{drawer === "sam" ? "SAM template inspector" : "AWS Strands Agents orchestrator"}</h3>
+        <pre className="template">
+          {drawer === "sam"
+            ? (status?.template ?? "Loading infrastructure/template.yaml…")
+            : (status?.strands ?? "Loading backend/agents/strands_orchestrator.py…")}
+        </pre>
       </article>
     </section>
   );

@@ -33,6 +33,7 @@ class Handler(BaseHTTPRequestHandler):
                 mode=body.get("weatherMode", "severe"),
                 trials=int(body.get("trials", 400)),
                 run_id="local",
+                hour_ist=int(body.get("hourIst", 6)),
             )
             self._send(200, result)
             return
