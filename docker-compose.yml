@@ -1,0 +1,17 @@
+services:
+  localstack:
+    image: localstack/localstack:4.3
+    container_name: fogpulse-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: lambda,apigateway,dynamodb,s3,iam,sts
+      DEFAULT_REGION: ap-south-1
+      AWS_DEFAULT_REGION: ap-south-1
+      DEBUG: "0"
+    volumes:
+      - ./scripts/localstack-init.sh:/etc/localstack/init/ready.d/init.sh
+      - localstack-data:/var/lib/localstack
+
+volumes:
+  localstack-data:

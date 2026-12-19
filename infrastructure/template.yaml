@@ -1,0 +1,152 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: FogPulse winter fog delay cascade — Lambda, API Gateway, DynamoDB, and S3.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 30
+    MemorySize: 512
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        CORRIDORS_TABLE: !Ref FogPulseCorridors
+        SNAPSHOT_BUCKET: !Ref SnapshotBucket
+        AWS_REGION_NAME: !Ref AWS::Region
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+
+Resources:
+  FogPulseApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: !Ref StageName
+      Cors:
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type'"
+        AllowOrigin: "'*'"
+
+  FogPulseCorridors:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: FogPulseCorridors
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: corridorId
+          AttributeType: S
+        - AttributeName: recordType
+          AttributeType: S
+      KeySchema:
+        - AttributeName: corridorId
+          KeyType: HASH
+        - AttributeName: recordType
+          KeyType: RANGE
+
+  SnapshotBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      # Logical name fogpulse-simulation-snapshots; account suffix keeps the bucket globally unique.
+      BucketName: !Sub fogpulse-simulation-snapshots-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  TelemetryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fogpulse-telemetry
+      CodeUri: ../backend/
+      Handler: lambdas.telemetry.handler
+      Events:
+        Telemetry:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FogPulseApi
+            Path: /telemetry
+            Method: GET
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogPulseCorridors
+
+  CascadeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fogpulse-cascade
+      CodeUri: ../backend/
+      Handler: lambdas.cascade.handler
+      Timeout: 45
+      Events:
+        Simulate:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FogPulseApi
+            Path: /cascade
+            Method: POST
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogPulseCorridors
+
+  RerouterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fogpulse-strands-rerouter
+      CodeUri: ../backend/
+      Handler: lambdas.rerouter.handler
+      Timeout: 60
+      MemorySize: 1024
+      Events:
+        Simulate:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FogPulseApi
+            Path: /simulate
+            Method: POST
+        Reroute:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FogPulseApi
+            Path: /reroute
+            Method: POST
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogPulseCorridors
+        - S3CrudPolicy:
+            BucketName: !Ref SnapshotBucket
+
+  SnapshotFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fogpulse-snapshot
+      CodeUri: ../backend/
+      Handler: lambdas.snapshot.handler
+      Events:
+        Snapshot:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FogPulseApi
+            Path: /snapshot
+            Method: POST
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref FogPulseCorridors
+        - S3CrudPolicy:
+            BucketName: !Ref SnapshotBucket
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway base URL
+    Value: !Sub https://${FogPulseApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}
+  CorridorsTable:
+    Value: !Ref FogPulseCorridors
+  SnapshotBucketName:
+    Value: !Ref SnapshotBucket
