@@ -1,3 +1,136 @@
-# New repo
+# FogPulse
 
-This repo was created by a Cursor cloud agent.
+FogPulse models India's December–January travel network as a directed dependency graph, scores winter radiation fog at 12 hubs, and runs a Monte Carlo delay cascade so festive travelers can see whether a connection survives — and which rail or flight corridor restores it.
+
+Built for **Winter Hacks (Bharat Builds on AWS)**. Theme: winter and the festive season.
+
+## Problem
+
+Every winter, radiation fog settles over the Indo-Gangetic plain. Visibility at Amritsar, Delhi, Kanpur, Lucknow, and Patna can fall below 50 m before dawn. A late Vande Bharat into Kanpur misses the single afternoon flight to Bengaluru, and the delay walks downstream into Christmas and New Year journeys.
+
+FogPulse answers three questions:
+
+1. How severe is radiation fog at each hub right now?
+2. How does that fog cascade across rail and flight connections?
+3. Which buffered multi-modal reroute restores connection survival?
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[FogPulse web app] --> API[Node API / API Gateway]
+  OM[Open-Meteo] --> T[Telemetry Lambda]
+  API --> T
+  API --> C[Cascade Lambda]
+  API --> R[Strands rerouter Lambda]
+  T --> DDB[(DynamoDB FogPulseCorridors)]
+  C --> DDB
+  R --> DDB
+  R --> S3[(S3 fogpulse-simulation-snapshots)]
+  SNAP[Snapshot Lambda] --> S3
+  R --> A1[Fog Physics Analyst]
+  A1 --> A2[Cascade Graph Simulator]
+  A2 --> A3[Festive Rerouting Agent]
+```
+
+The published web app runs a TypeScript engine with no secrets. The same physics and cascade also ship as Python Lambdas. Set `AWS_API_URL` to the SAM API to send `/simulate` through API Gateway.
+
+## What the demo shows
+
+- Live Open-Meteo visibility, temperature, dew point, humidity, and wind for New Delhi, Lucknow, Kanpur, Varanasi, Agra, Jaipur, Chandigarh, Amritsar, Patna, Kolkata, Bengaluru, and Mumbai. If the API is unreachable, FogPulse falls back to Dec 20 cold-wave telemetry.
+- A Radiation Fog Severity Index from dew-point depression, calm wind, humidity, and log-scaled visibility.
+- An India winter fog corridor map with animated fog overlays, colour-coded rail and flight edges, and clickable hubs.
+- Chaos controls: live weather, Dec 20 fallback, a severe cold-wave injection (fog-belt visibility under 50 m), and per-hub severity sliders.
+- 800-trial Monte Carlo propagation with P50/P90 delay, connection-survival probability, delay histogram, and bottleneck ranking.
+- Festive trips such as New Delhi → Kanpur → Bengaluru on 24 Dec, plus a Strands reroute that replaces the tight Kanpur flight with a buffered Delhi–Bengaluru trunk.
+- A multi-agent trace of tool calls, DynamoDB reads/writes, and S3 snapshot keys.
+- An AWS architecture and telemetry view, including the SAM template.
+
+## AWS services and open-source tools
+
+| Piece | Role |
+| --- | --- |
+| AWS Lambda | Telemetry ingestion, Monte Carlo cascade, Strands rerouter, S3 snapshot archiver |
+| Amazon API Gateway | REST API for `/telemetry`, `/cascade`, `/simulate`, `/reroute`, `/snapshot` |
+| Amazon DynamoDB | `FogPulseCorridors` stores the latest hub fog and corridor items |
+| Amazon S3 | `fogpulse-simulation-snapshots` archives each run. The deployed bucket name adds the account id so it stays globally unique |
+| AWS SAM CLI | `infrastructure/template.yaml` |
+| AWS Strands Agents | `backend/agents/strands_orchestrator.py` |
+| LocalStack | Local Lambda, API Gateway, DynamoDB, and S3 |
+| Open-Meteo | Keyless live weather |
+| Next.js, React, TypeScript | Web app and local API |
+
+Region for a real deploy: `ap-south-1`.
+
+## Radiation fog index
+
+```
+depression = max(0, T - Td)
+RFSI = 100 * (0.28 * depressionTerm + 0.18 * windTerm + 0.40 * visibilityTerm + 0.14 * humidityTerm)
+```
+
+Visibility uses a log scale so 50 m versus 500 m matters more than 5 km versus 8 km. Fog-belt severity is strongest from 04:00 to 09:30 and eases through the afternoon, which is why a dawn connection is fragile and a buffered evening trunk is not.
+
+## Run the web app
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+Open `http://127.0.0.1:43123`.
+
+```bash
+npm run build
+npm start
+```
+
+Optional: point the web app at a deployed or local AWS API.
+
+```bash
+AWS_API_URL=https://<api-id>.execute-api.ap-south-1.amazonaws.com/prod npm start
+```
+
+## Run the AWS stack locally
+
+```bash
+docker compose up -d
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r backend/requirements.txt
+cd backend
+PYTHONPATH=. AWS_ENDPOINT_URL=http://localhost:4566 AWS_REGION=ap-south-1 \
+  CORRIDORS_TABLE=FogPulseCorridors SNAPSHOT_BUCKET=fogpulse-simulation-snapshots \
+  python local_api.py
+```
+
+LocalStack listens on `http://localhost:4566`. The init script creates `FogPulseCorridors` and `fogpulse-simulation-snapshots`.
+
+To let Strands call Amazon Bedrock for a narration, set `FOGPULSE_ENABLE_STRANDS_LLM=1` with AWS credentials. The survival numbers always come from the deterministic tools, with or without a model.
+
+## Deploy with SAM
+
+```bash
+sam build -t infrastructure/template.yaml
+sam deploy --guided --region ap-south-1 --stack-name fogpulse
+```
+
+Or `./scripts/deploy-aws.sh`.
+
+## Tests
+
+```bash
+npm test
+cd backend && PYTHONPATH=. pytest -q
+```
+
+The TypeScript tests cover the fog index, slider overrides, Monte Carlo determinism, P90 ≥ P50, and the Christmas Eve Kanpur connection collapsing under a severe cold wave while the buffered reroute holds. The Python tests cover the same physics and cascade used by Lambda.
+
+## AI coding tool disclosure
+
+This repository was built with an AI coding assistant (Cursor / Grok) for Winter Hacks. The assistant scaffolded the web app, simulation engine, SAM template, Strands orchestrator, tests, and this README. A human remains responsible for the submission, the demo, and any later edits. No private credentials are stored in the repo.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
