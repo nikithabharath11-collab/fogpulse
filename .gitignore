@@ -22,6 +22,9 @@ samconfig.toml.bak
 .localstack/
 volume/
 
+# local submission archive; the zip is generated beside the repo materials
+submission/*.zip
+
 # logs and os
 npm-debug.log*
 .DS_Store
