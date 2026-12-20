@@ -1,6 +1,8 @@
 # FogPulse
 
 Live app: https://fogpulse.apps.grok.bot
+Public repository: https://github.com/nikithabharath11-collab/fogpulse (full 12-commit history on branch [`development-history`](https://github.com/nikithabharath11-collab/fogpulse/tree/development-history))
+Demo video (2:36, unlisted on YouTube): https://youtu.be/g6rByT0MhA8
 
 ## Problem
 

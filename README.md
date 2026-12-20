@@ -7,6 +7,7 @@ Built for **Winter Hacks (Bharat Builds on AWS)**. Theme: winter and the festive
 - Live app: https://fogpulse.apps.grok.bot
 - Demo video (2:36, unlisted on YouTube): https://youtu.be/g6rByT0MhA8
 - Write-up: [submission/WRITEUP.md](submission/WRITEUP.md)
+- Development commit history (12 commits, Dec 19–20, 2026): [`development-history`](https://github.com/nikithabharath11-collab/fogpulse/tree/development-history)
 
 ## Problem
 
