@@ -113,17 +113,16 @@ describe("bilingual family update", () => {
       },
     } as SimulationResponse;
     const update = buildFamilyUpdate(result, trip);
-    expect(update.english).toContain("New Delhi");
-    expect(update.english).toContain("Expected arrival");
-    expect(update.english).toContain("uncertain");
-    expect(update.english).toContain("Delay risk: high");
-    expect(update.english).toContain(rerouteTrip.label);
+    expect(update.english).toContain("New Delhi to Bengaluru via Kanpur");
+    expect(update.english).toContain("We expect to arrive around");
+    expect(update.english).toContain("unlikely to hold");
+    expect(update.english).toContain("overnight flight to Bengaluru");
+    expect(update.english).not.toMatch(/P50|P90|CAT III|fog cascade/);
     expect(update.hindi).toContain("नई दिल्ली");
-    expect(update.hindi).toContain("अनुमानित आगमन");
-    expect(update.hindi).toContain("अधिक");
-    expect(update.hindi).toContain("अनिश्चित");
+    expect(update.hindi).toContain("पहुँचने की उम्मीद");
+    expect(update.hindi).toContain("कोहरा बहुत घना");
     expect(update.hindi).toContain("दिल्ली लौटकर");
-    expect(update.hindi).not.toContain("Return to Delhi");
+    expect(update.hindi).not.toMatch(/P50|P90|CAT III|fog cascade|Return to Delhi/);
     expect(update.combined).toContain(update.hindi);
   });
 });

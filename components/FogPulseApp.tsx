@@ -4,11 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import { AgentTrace } from "@/components/AgentTrace";
 import { AwsView } from "@/components/AwsView";
 import { DecisionDesk } from "@/components/DecisionDesk";
+import { DemoTour } from "@/components/DemoTour";
 import { DelayChart } from "@/components/DelayChart";
 import { FogTimeline } from "@/components/FogTimeline";
 import { IndiaFogMap } from "@/components/IndiaFogMap";
 import { ReunionPanel } from "@/components/ReunionPanel";
 import { HUBS, HUB_BY_ID } from "@/lib/hubs";
+import { DEMO_STEPS } from "@/lib/demoTour";
 import { FESTIVE_TRIPS } from "@/lib/trips";
 import type { HubId, SimulationResponse, WeatherMode } from "@/lib/types";
 
@@ -26,6 +28,7 @@ export function FogPulseApp() {
   const [awsStatus, setAwsStatus] = useState<Parameters<typeof AwsView>[0]["status"]>(null);
   const [hour, setHour] = useState(6);
   const [playing, setPlaying] = useState(false);
+  const [demoStep, setDemoStep] = useState<number | null>(null);
 
   const trip = FESTIVE_TRIPS.find((item) => item.id === tripId) ?? FESTIVE_TRIPS[0];
 
@@ -71,7 +74,18 @@ export function FogPulseApp() {
     return () => window.clearInterval(timer);
   }, [playing]);
 
+  useEffect(() => {
+    if (demoStep === null) return;
+    const step = DEMO_STEPS[demoStep];
+    setTab(step.tab);
+    const timer = window.setTimeout(() => {
+      document.getElementById(step.target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 40);
+    return () => window.clearTimeout(timer);
+  }, [demoStep]);
+
   const frame = result?.timeline.find((item) => item.hour === hour);
+  const demoTarget = demoStep === null ? null : DEMO_STEPS[demoStep]?.target;
   const viewFog = frame?.fog ?? result?.fog ?? [];
   const viewWeather = frame?.weather ?? result?.weather ?? [];
   const viewCorridors = frame?.corridors ?? result?.corridors ?? [];
@@ -96,18 +110,30 @@ export function FogPulseApp() {
             Radiation fog over the Indo-Gangetic plain, turned into a delay cascade and a festive reroute.
           </p>
         </div>
-        <nav className="tabs" aria-label="FogPulse views">
-          <button className={tab === "corridor" ? "active" : ""} onClick={() => setTab("corridor")}>Fog corridor</button>
-          <button className={tab === "trip" ? "active" : ""} onClick={() => setTab("trip")}>Festive reroute</button>
-          <button className={tab === "desk" ? "active" : ""} onClick={() => setTab("desk")}>Decision desk</button>
-          <button className={tab === "reunion" ? "active" : ""} onClick={() => setTab("reunion")}>Family reunion</button>
-          <button className={tab === "aws" ? "active" : ""} onClick={() => setTab("aws")}>AWS telemetry</button>
-        </nav>
-        <div className="button-row">
-          <a className="button-link" href="/api/brief?format=markdown">Export Travel Survival Brief</a>
-          <a className="button-link" href="/api/brief?format=json">JSON snapshot</a>
+        <div className="nav-row">
+          <nav className="tabs" aria-label="FogPulse views">
+            <button className={tab === "corridor" ? "active" : ""} onClick={() => setTab("corridor")}>Fog corridor</button>
+            <button className={tab === "trip" ? "active" : ""} onClick={() => setTab("trip")}>Festive reroute</button>
+            <button className={tab === "desk" ? "active" : ""} onClick={() => setTab("desk")}>Decision desk</button>
+            <button className={tab === "reunion" ? "active" : ""} onClick={() => setTab("reunion")}>Family reunion</button>
+            <button className={tab === "aws" ? "active" : ""} onClick={() => setTab("aws")}>AWS telemetry</button>
+          </nav>
+          <div className="export-actions">
+            <button type="button" className="demo-start" onClick={() => setDemoStep(0)}>Start guided demo</button>
+            <a className="button-link" href="/api/brief?format=markdown" title="Export Travel Survival Brief">Export brief</a>
+            <a className="button-link" href="/api/brief?format=json" title="JSON snapshot">JSON</a>
+          </div>
         </div>
       </header>
+
+      {demoStep !== null ? (
+        <DemoTour
+          stepIndex={demoStep}
+          onBack={() => setDemoStep((step) => Math.max(0, (step ?? 1) - 1))}
+          onNext={() => setDemoStep((step) => Math.min(DEMO_STEPS.length - 1, (step ?? 0) + 1))}
+          onExit={() => setDemoStep(null)}
+        />
+      ) : null}
 
       <section className="metrics">
         <Metric label="Dense-fog hubs" value={`${denseCount} / 12`} />
@@ -164,7 +190,7 @@ export function FogPulseApp() {
             </div>
           </aside>
 
-          <section className="panel map-panel">
+          <section className={`panel map-panel ${demoTarget === "demo-map" ? "demo-focus" : ""}`} id="demo-map">
             <div className="panel-head">
               <h2>India winter fog corridor</h2>
               <p>Solid lines are rail. Dashed lines are flights. Colour tracks P50 cascade delay.</p>
@@ -259,7 +285,7 @@ export function FogPulseApp() {
             ) : null}
           </article>
 
-          <article className="panel">
+          <article className={`panel ${demoTarget === "demo-reroute" ? "demo-focus" : ""}`} id="demo-reroute">
             <h2>Strands reroute</h2>
             {result?.reroute ? (
               <>
@@ -291,11 +317,19 @@ export function FogPulseApp() {
         </section>
       ) : null}
 
-      {tab === "desk" && result ? <DecisionDesk key={trip.id} result={result} trip={trip} /> : null}
+      {tab === "desk" && result ? (
+        <div className={demoTarget === "demo-advisor" ? "demo-focus" : ""}>
+          <DecisionDesk key={trip.id} result={result} trip={trip} />
+        </div>
+      ) : null}
 
       {tab === "reunion" && result ? <ReunionPanel reunion={result.reunion} hourIst={result.hourIst} /> : null}
 
-      {tab === "aws" ? <AwsView status={awsStatus} trace={result?.trace ?? []} engine={result?.engine ?? "node-local"} /> : null}
+      {tab === "aws" ? (
+        <div id="demo-aws" className={demoTarget === "demo-aws" ? "demo-focus" : ""}>
+          <AwsView status={awsStatus} trace={result?.trace ?? []} engine={result?.engine ?? "node-local"} />
+        </div>
+      ) : null}
     </main>
   );
 }

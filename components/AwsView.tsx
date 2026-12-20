@@ -24,7 +24,7 @@ export function AwsView({
 }) {
   const [drawer, setDrawer] = useState<"sam" | "strands">("sam");
   return (
-    <section className="aws-view">
+    <section className="aws-view" id="demo-aws-view">
       <div className="aws-hero">
         <div>
           <p className="eyebrow">AWS architecture & live telemetry</p>

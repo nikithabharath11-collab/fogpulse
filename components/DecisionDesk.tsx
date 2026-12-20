@@ -61,7 +61,8 @@ export function DecisionDesk({ result, trip }: { result: SimulationResponse; tri
   }
 
   return (
-    <section className="trip-layout">
+    <section className="desk-stack">
+      <div className="desk-layout" id="demo-advisor">
       <article className="panel">
         <h2>Connection Decision Advisor</h2>
         <p className="source">
@@ -106,6 +107,10 @@ export function DecisionDesk({ result, trip }: { result: SimulationResponse; tri
             <input value={transferText} onChange={(event) => setTransferText(event.target.value)} inputMode="numeric" />
           </label>
         </div>
+      </article>
+
+      <article className="panel desk-result">
+        <h2>Decision</h2>
         {"error" in advice ? (
           <p className="error">{advice.error}</p>
         ) : (
@@ -131,20 +136,27 @@ export function DecisionDesk({ result, trip }: { result: SimulationResponse; tri
             <ul className="reason-list">
               {advice.reasoning.map((line) => <li key={line}>{line}</li>)}
             </ul>
-            <h3>How the delay update changes confidence</h3>
-            <ul className="reunion-list">
-              {advice.confidenceCases.map((item) => (
-                <li key={item.status}>
-                  <strong>{statusLabel(item.status)}</strong>
-                  <span>Survival {(item.survivalProbability * 100).toFixed(1)}%</span>
-                  <em>Confidence {(item.confidence * 100).toFixed(0)}%</em>
-                </li>
-              ))}
-            </ul>
           </>
         )}
       </article>
+      </div>
 
+      {"error" in advice ? null : (
+        <article className="panel">
+          <h3>How the delay update changes confidence</h3>
+          <ul className="reunion-list confidence-row">
+            {advice.confidenceCases.map((item) => (
+              <li key={item.status}>
+                <strong>{statusLabel(item.status)}</strong>
+                <span>Survival {(item.survivalProbability * 100).toFixed(1)}%</span>
+                <em>Confidence {(item.confidence * 100).toFixed(0)}%</em>
+              </li>
+            ))}
+          </ul>
+        </article>
+      )}
+
+      <div className="trip-layout">
       <article className="panel">
         <h2>Family update</h2>
         <p className="source">English and Hindi, generated from the current simulation. Copy only. FogPulse does not send this message.</p>
@@ -203,6 +215,7 @@ export function DecisionDesk({ result, trip }: { result: SimulationResponse; tri
         </div>
         <p className="source">Gold bars are the planned connection. Green bars are the plan Strands would choose at that severity.</p>
       </article>
+      </div>
     </section>
   );
 }

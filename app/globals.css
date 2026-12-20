@@ -69,21 +69,50 @@ button.danger { background: #3a1820; border-color: #7f3040; }
 .stress-bar.recommended { background: #34d399; }
 .stress-col span { position: absolute; bottom: 0; color: var(--muted); font-size: 0.68rem; }
 
-.shell { width: min(1440px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 60px; }
-.topbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px 24px;
-  align-items: end;
+.shell { width: min(1440px, calc(100% - 32px)); margin: 0 auto; padding: 16px 0 48px; }
+.topbar, .nav-row, .tabs, .export-actions { min-width: 0; max-width: 100%; }
+.topbar { display: grid; gap: 12px; }
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.topbar .tabs { grid-column: 1 / -1; }
-.eyebrow { color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.75rem; margin: 0 0 8px; }
+.eyebrow { color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.75rem; margin: 0 0 6px; }
 h1, h2, h3 { font-family: var(--font-display), serif; font-weight: 560; margin: 0; }
-h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 0.9; }
-.lede { color: var(--muted); max-width: 46ch; }
-.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 0.95; }
+.lede { color: var(--muted); max-width: 52ch; margin: 6px 0 0; }
+.tabs, .export-actions { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; }
+.tabs { min-width: 0; }
+.export-actions .button-link, .demo-start {
+  font-size: 0.82rem;
+  padding: 0.4rem 0.7rem;
+  color: var(--muted);
+  background: transparent;
+  white-space: nowrap;
+}
+.demo-start { color: var(--text); border-color: rgba(231, 194, 122, 0.45); }
+.demo-tour {
+  position: sticky;
+  top: 8px;
+  z-index: 8;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(231, 194, 122, 0.45);
+  border-radius: 18px;
+  background: #0e1624;
+}
+#demo-map, #demo-advisor, #demo-reroute, #demo-aws { scroll-margin-top: 230px; }
+.demo-tour p { color: var(--muted); margin: 8px 0 12px; }
+.demo-tour button:disabled { opacity: 0.45; cursor: default; }
+.demo-focus { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 18px; }
+.desk-stack { display: grid; gap: 14px; }
+.desk-layout { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 14px; align-items: start; }
+.desk-result .reason-list { font-size: 0.9rem; }
+.desk-result .survival strong { font-size: 2rem; }
+.confidence-row { grid-template-columns: repeat(3, 1fr); }
 
-.metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 22px 0; }
+.metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 12px 0; }
 .metric, .panel, .aws-view article, .engine-badge {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -155,6 +184,32 @@ body { overflow-x: hidden; }
 code { color: var(--ice); }
 
 @media (max-width: 1100px) {
-  .layout, .trip-layout, .metrics, .arch, .aws-hero, .aws-grid, .topbar, .advisor-grid { grid-template-columns: 1fr; display: grid; }
-  .topbar { align-items: start; }
+  .layout, .trip-layout, .metrics, .arch, .aws-hero, .aws-grid, .advisor-grid, .desk-layout, .confidence-row { grid-template-columns: 1fr; display: grid; }
+  .nav-row { flex-direction: column; align-items: stretch; }
+  .tabs, .export-actions {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs button, .export-actions a, .export-actions button { flex: 0 0 auto; }
+}
+
+@media (max-width: 720px) {
+  .shell { width: calc(100% - 20px); max-width: calc(100% - 20px); padding-top: 12px; }
+  .topbar, .nav-row, .tabs, .export-actions { width: 100%; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .metric strong { font-size: 1.15rem; }
+  h1 { font-size: 2.2rem; }
+  .lede { max-width: none; }
+  .panel, .metric { border-radius: 14px; }
+  .sliders label { grid-template-columns: 72px minmax(0, 1fr) 28px; }
+  .stress-curve { gap: 3px; }
+  .stress-col span { font-size: 0.6rem; }
+  .family-note { min-height: 0; }
+  .survival strong { font-size: 1.8rem; }
+  select, .advisor-grid input { font-size: 0.92rem; }
 }

@@ -43,6 +43,7 @@ The published web app runs a TypeScript engine with no secrets. The same physics
 - **Connection Decision Advisor.** Enter two festive legs, the first leg's current delay, the age of that delay update, and the platform or terminal change time. FogPulse uses the Monte Carlo engine to decide whether to keep the connection, treat it as at risk, or switch to the next service, and it shows the 70% alert threshold plus how a stale or missing delay update lowers confidence.
 - **Bilingual family update.** The decision desk writes a short English and Hindi note with the trip, expected arrival, delay risk, and recommended reroute. Copy it for family waiting at home. FogPulse does not send the message.
 - **Fog stress test.** Raise fog severity to see when the planned connection stops being reliable. The desk lists every plan the Strands rerouting agent considered, why each was chosen or rejected, and the survival probability of each.
+- **Guided demo.** Start guided demo walks a judge through the fog corridor map, the connection decision, the festive reroute, and the AWS view, with Back, Next, and Exit. The four steps are meant to fit a demo video under 3 minutes.
 
 ## What the demo shows
 
@@ -134,7 +135,7 @@ npm test
 cd backend && PYTHONPATH=. pytest -q
 ```
 
-The TypeScript tests cover the fog index, slider overrides, Monte Carlo determinism, P90 ≥ P50, the Christmas Eve Kanpur connection collapsing under a severe cold wave while the buffered reroute holds, the 24-hour radiation-fog curve, Family Reunion Sync joint arrival, the connection decision advisor, the bilingual family update, and the fog stress test. The Python tests cover the same physics, cascade, diurnal peak and burn-off, joint reunion score, and Strands stress ranking used by Lambda.
+The TypeScript tests cover the fog index, slider overrides, Monte Carlo determinism, P90 ≥ P50, the Christmas Eve Kanpur connection collapsing under a severe cold wave while the buffered reroute holds, the 24-hour radiation-fog curve, Family Reunion Sync joint arrival, the connection decision advisor, the bilingual family update, the fog stress test, and the guided demo order. The Python tests cover the same physics, cascade, diurnal peak and burn-off, joint reunion score, and Strands stress ranking used by Lambda.
 
 ## AI coding tool disclosure
 

@@ -1,0 +1,38 @@
+export interface DemoStep {
+  id: string;
+  tab: "corridor" | "desk" | "trip" | "aws";
+  target: string;
+  title: string;
+  body: string;
+}
+
+export const DEMO_STEPS: DemoStep[] = [
+  {
+    id: "corridor",
+    tab: "corridor",
+    target: "demo-map",
+    title: "Fog corridor map",
+    body: "This map shows radiation fog across the Indo-Gangetic plain at 06:00 IST. Scrub the Christmas Eve timeline to watch visibility and corridor delays change. AWS telemetry and DynamoDB store the same hub snapshot the map is showing.",
+  },
+  {
+    id: "decision",
+    tab: "desk",
+    target: "demo-advisor",
+    title: "Connection decision",
+    body: "The advisor checks the Kanpur connection with the current delay and the platform change time. In this fog the answer is to switch to the next service. The Monte Carlo cascade behind that decision is the same scoring path the cascade Lambda runs.",
+  },
+  {
+    id: "reroute",
+    tab: "trip",
+    target: "demo-reroute",
+    title: "Festive reroute",
+    body: "The planned Kanpur flight collapses in dense fog. The Strands festive rerouting agent compares the alternatives and keeps the Delhi overnight flight, which still reaches Bengaluru. That ranking runs on the fogpulse-strands-rerouter Lambda.",
+  },
+  {
+    id: "aws",
+    tab: "aws",
+    target: "demo-aws",
+    title: "AWS view",
+    body: "This view shows API Gateway, Lambda, DynamoDB, and S3, plus the Strands orchestrator and the SAM template. The public demo uses the local engine and labels those AWS calls as simulated unless AWS_API_URL is set.",
+  },
+];
