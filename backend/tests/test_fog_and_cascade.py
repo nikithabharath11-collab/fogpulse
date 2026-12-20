@@ -48,6 +48,16 @@ def test_stress_explains_when_the_reroute_is_chosen():
     assert chosen[0]["id"] == "reroute"
 
 
+def test_lambda_bounds_reject_oversized_bodies_and_cap_trials():
+    from shared.limits import bounded_trials, read_json_body
+
+    assert bounded_trials(9000) == 1500
+    assert bounded_trials("nope", default=400) == 400
+    body, error = read_json_body({"body": "x" * 5000})
+    assert body is None
+    assert error["statusCode"] == 413
+
+
 def test_reroute_beats_tight_kanpur_connection():
     severity, visibility = _scene()
     original = simulate_trip(ORIGINAL, severity, visibility, 400, 11)

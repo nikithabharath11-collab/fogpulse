@@ -21,8 +21,8 @@ export async function GET() {
 
   return NextResponse.json({
     region: process.env.AWS_REGION || "ap-south-1",
-    awsApiConfigured: Boolean(process.env.AWS_API_URL),
-    endpoint: process.env.AWS_ENDPOINT_URL || null,
+    awsApiConfigured: false,
+    endpoint: null,
     stack: [
       { service: "Amazon API Gateway", role: "REST front door for /telemetry, /simulate, /reroute, /snapshot" },
       { service: "AWS Lambda", role: "Telemetry ingestion, Monte Carlo cascade, Strands rerouter, S3 archiver" },

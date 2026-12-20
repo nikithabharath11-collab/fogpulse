@@ -30,15 +30,13 @@ export function AwsView({
           <p className="eyebrow">AWS architecture & live telemetry</p>
           <h2>Serverless fog operations plane</h2>
           <p>
-            The demo engine runs the same cascade locally. When <code>AWS_API_URL</code> points at API Gateway,
-            these calls execute on Lambda, DynamoDB, and S3 in <code>{status?.region ?? "ap-south-1"}</code>
-            {status?.endpoint ? ` via ${status.endpoint}` : ""}.
+            The public demo runs the same cascade locally. The SAM API in <code>{status?.region ?? "ap-south-1"}</code> requires an API key, so anonymous visitors cannot invoke Lambda, DynamoDB, or S3.
           </p>
         </div>
         <div className="engine-badge">
           <span>Active engine</span>
           <strong>{engine === "aws-sam" ? "AWS SAM / API Gateway" : "Local Node engine + AWS contract trace"}</strong>
-          <em>{status?.awsApiConfigured ? "AWS_API_URL is configured" : "AWS_API_URL is unset — contract calls are simulated"}</em>
+          <em>Public route stays on the local engine. AWS contract calls are simulated.</em>
         </div>
       </div>
 

@@ -33,7 +33,7 @@ flowchart LR
   A2 --> A3[Festive Rerouting Agent]
 ```
 
-The published web app runs a TypeScript engine with no secrets. The same physics and cascade also ship as Python Lambdas. Set `AWS_API_URL` to the SAM API to send `/simulate` through API Gateway.
+The published web app runs a TypeScript engine with no secrets. `POST /api/simulate` validates the request, rate-limits callers, and always uses that local engine, so anonymous visitors cannot trigger Lambda, DynamoDB, or S3. The same physics and cascade also ship as Python Lambdas. The SAM API requires an API key.
 
 ## Standout features
 
@@ -96,11 +96,7 @@ npm run build
 npm start
 ```
 
-Optional: point the web app at a deployed or local AWS API.
-
-```bash
-AWS_API_URL=https://<api-id>.execute-api.ap-south-1.amazonaws.com/prod npm start
-```
+The public web route does not forward simulation requests to API Gateway. Call the SAM API directly with its API key when you want the Lambda path.
 
 ## Run the AWS stack locally
 
@@ -135,7 +131,7 @@ npm test
 cd backend && PYTHONPATH=. pytest -q
 ```
 
-The TypeScript tests cover the fog index, slider overrides, Monte Carlo determinism, P90 ≥ P50, the Christmas Eve Kanpur connection collapsing under a severe cold wave while the buffered reroute holds, the 24-hour radiation-fog curve, Family Reunion Sync joint arrival, the connection decision advisor, the bilingual family update, the fog stress test, and the guided demo order. The Python tests cover the same physics, cascade, diurnal peak and burn-off, joint reunion score, and Strands stress ranking used by Lambda.
+The TypeScript tests cover the fog index, slider overrides, Monte Carlo determinism, P90 ≥ P50, the Christmas Eve Kanpur connection collapsing under a severe cold wave while the buffered reroute holds, the 24-hour radiation-fog curve, Family Reunion Sync joint arrival, the connection decision advisor, the bilingual family update, the fog stress test, the guided demo order, and the public simulation route staying local with bounded input. The Python tests cover the same physics, cascade, diurnal peak and burn-off, joint reunion score, and Strands stress ranking used by Lambda.
 
 ## AI coding tool disclosure
 

@@ -25,9 +25,20 @@ Resources:
     Type: AWS::Serverless::Api
     Properties:
       StageName: !Ref StageName
+      Auth:
+        ApiKeyRequired: true
+        UsagePlan:
+          CreateUsagePlan: PER_API
+          Description: API key required. Anonymous callers cannot invoke FogPulse Lambdas.
+          Throttle:
+            BurstLimit: 5
+            RateLimit: 2
+          Quota:
+            Limit: 500
+            Period: DAY
       Cors:
         AllowMethods: "'GET,POST,OPTIONS'"
-        AllowHeaders: "'Content-Type'"
+        AllowHeaders: "'Content-Type,X-Api-Key'"
         AllowOrigin: "'*'"
 
   FogPulseCorridors:

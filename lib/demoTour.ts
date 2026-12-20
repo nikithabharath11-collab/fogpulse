@@ -33,6 +33,6 @@ export const DEMO_STEPS: DemoStep[] = [
     tab: "aws",
     target: "demo-aws",
     title: "AWS view",
-    body: "This view shows API Gateway, Lambda, DynamoDB, and S3, plus the Strands orchestrator and the SAM template. The public demo uses the local engine and labels those AWS calls as simulated unless AWS_API_URL is set.",
+    body: "This view shows API Gateway, Lambda, DynamoDB, and S3, plus the Strands orchestrator and the SAM template. The public demo uses the local engine and labels those AWS calls as simulated. The deployed SAM API requires an API key.",
   },
 ];

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from agents.strands_orchestrator import (
@@ -10,12 +9,16 @@ from agents.strands_orchestrator import (
     fetch_hub_telemetry,
     run_monte_carlo_cascade,
 )
+from shared.limits import bounded_trials, read_json_body
 
 
 def handler(event: dict[str, Any], _context: Any) -> dict[str, Any]:
-    body = json.loads(event.get("body") or "{}")
+    body, error = read_json_body(event)
+    if error:
+        return {**error, "headers": {"content-type": "application/json"}}
+    assert body is not None
     mode = body.get("weatherMode", "severe")
-    trials = int(body.get("trials", 800))
+    trials = bounded_trials(body.get("trials", 800))
     telemetry = fetch_hub_telemetry(mode=mode)
     fog = compute_radiation_fog_index(telemetry_json=telemetry)
     cascade = run_monte_carlo_cascade(fog_json=fog, trials=trials)

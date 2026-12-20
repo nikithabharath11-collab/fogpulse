@@ -6,6 +6,7 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from agents.strands_orchestrator import run_orchestration
+from shared.limits import MAX_BODY_BYTES, bounded_hour, bounded_trials
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -26,14 +27,24 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         length = int(self.headers.get("content-length", "0"))
+        if length > MAX_BODY_BYTES:
+            self._send(413, {"error": "Request body is too large."})
+            return
         raw = self.rfile.read(length) if length else b"{}"
-        body = json.loads(raw.decode("utf-8") or "{}")
+        try:
+            body = json.loads(raw.decode("utf-8") or "{}")
+        except json.JSONDecodeError:
+            self._send(400, {"error": "Request body must be JSON."})
+            return
+        if not isinstance(body, dict):
+            self._send(400, {"error": "Request body must be a JSON object."})
+            return
         if self.path.startswith("/simulate") or self.path.startswith("/reroute"):
             result = run_orchestration(
                 mode=body.get("weatherMode", "severe"),
-                trials=int(body.get("trials", 400)),
+                trials=bounded_trials(body.get("trials", 400), default=400),
                 run_id="local",
-                hour_ist=int(body.get("hourIst", 6)),
+                hour_ist=bounded_hour(body.get("hourIst", 6)),
             )
             self._send(200, result)
             return
