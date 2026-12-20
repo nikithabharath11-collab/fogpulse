@@ -1,6 +1,6 @@
 import type { SimulationResponse } from "./types";
 
-/** Exact object archived to s3://fogpulse-simulation-snapshots/<key>. */
+/** Same payload shape the snapshot Lambda archives to s3://fogpulse-simulation-snapshots/<key>. */
 export interface SurvivalBrief {
   bucket: "fogpulse-simulation-snapshots";
   key: string;
@@ -73,7 +73,8 @@ export function briefMarkdown(brief: SurvivalBrief): string {
     "",
     `Run: ${brief.runId}`,
     `Generated: ${brief.generatedAt}`,
-    `S3 object: s3://${brief.bucket}/${brief.key}`,
+    `Snapshot key: ${brief.key}`,
+    `This public export was not uploaded to S3. The SAM snapshot Lambda archives the same payload shape to s3://${brief.bucket}/${brief.key} when that stack runs.`,
     `Weather: ${brief.weatherSource}`,
     `Clock: ${String(brief.hourIst).padStart(2, "0")}:00 IST`,
     `Safest departure window: ${brief.safestDepartureWindow.label}`,

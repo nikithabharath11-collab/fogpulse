@@ -39,7 +39,7 @@ export function AwsView({
     <section className="aws-view" id="demo-aws-view">
       <div className="aws-hero">
         <div>
-          <p className="eyebrow">AWS architecture & live telemetry</p>
+          <p className="eyebrow">AWS architecture and execution record</p>
           <h2>Serverless fog operations plane</h2>
           <p>
             {status?.execution?.publicApp ?? "The published app runs the TypeScript engine."}{" "}
@@ -129,10 +129,11 @@ export function AwsView({
       </div>
 
       <article>
-        <h3>Strands tool calls from the last run</h3>
+        <h3>Simulated Strands tool calls from this public run</h3>
         <ul className="ledger">
           {trace.filter((step) => step.aws).map((step) => (
             <li key={step.id}>
+              <span className="pill">simulated</span>
               <strong>{step.agent}</strong>
               <code>{step.tool}</code>
               <span>{step.aws?.service} {step.aws?.action}</span>
