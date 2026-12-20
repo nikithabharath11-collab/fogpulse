@@ -12,6 +12,14 @@ interface AwsStatus {
   template: string;
   strands: string;
   execution?: { publicApp: string; liveAws: string; localstack: string };
+  liveDeployment?: {
+    deployed: boolean;
+    stackName: string;
+    region: string;
+    apiId: string;
+    publicReadOnlyEndpoints: Array<{ label: string; url: string }>;
+    note: string;
+  };
   localstack?: {
     environment: string;
     simulate: {
@@ -24,6 +32,17 @@ interface AwsStatus {
     };
   } | null;
 }
+
+const PUBLIC_AWS_ENDPOINTS = [
+  {
+    label: "AWS API (live, read-only)",
+    url: "https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod",
+  },
+  {
+    label: "AWS telemetry, severe fog (live, read-only)",
+    url: "https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod/telemetry?mode=severe",
+  },
+];
 
 export function AwsView({
   status,
@@ -43,7 +62,8 @@ export function AwsView({
           <h2>Serverless fog operations plane</h2>
           <p>
             {status?.execution?.publicApp ?? "The published app runs the TypeScript engine."}{" "}
-            {status?.execution?.liveAws ?? "No live AWS account deployment is claimed."}
+            {status?.execution?.liveAws ??
+              "Separately, the FogPulse SAM stack is deployed in a live AWS account in ap-south-1 (Mumbai). Its read-only endpoints are public."}
           </p>
         </div>
         <div className="engine-badge">
@@ -70,6 +90,29 @@ export function AwsView({
           <li>The snapshot Lambda archives the run to S3 fogpulse-simulation-snapshots.</li>
           <li>The public website does not call this path. It runs the same cascade locally so anonymous visitors cannot spend AWS resources.</li>
         </ol>
+      </article>
+
+      <article>
+        <h3>Live AWS deployment</h3>
+        <p className="source">
+          The FogPulse SAM stack <code>{status?.liveDeployment?.stackName ?? "fogpulse"}</code> is deployed in AWS in{" "}
+          {status?.liveDeployment?.region ?? "ap-south-1"} (Mumbai). These read-only endpoints open without an API key.
+          The public website still runs its simulation locally and does not send visitor requests to AWS.
+        </p>
+        <ul className="roster">
+          {(status?.liveDeployment?.publicReadOnlyEndpoints ?? PUBLIC_AWS_ENDPOINTS).map((item) => (
+            <li key={item.url}>
+              <strong>{item.label}</strong>
+              <a href={item.url} target="_blank" rel="noopener noreferrer">
+                {item.url}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="source">
+          {status?.liveDeployment?.note ??
+            "GET / and GET /telemetry open without an API key. The POST endpoints still require an API key."}
+        </p>
       </article>
 
       <article>

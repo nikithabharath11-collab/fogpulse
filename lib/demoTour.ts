@@ -33,6 +33,6 @@ export const DEMO_STEPS: DemoStep[] = [
     tab: "aws",
     target: "demo-aws",
     title: "AWS view",
-    body: "This view shows the AWS data flow, the SAM template, and the Strands orchestrator. The public demo uses the local engine. A recorded LocalStack run shows API Gateway, Lambda, DynamoDB, and S3 executing, and unauthenticated calls being rejected. No live AWS account is claimed.",
+    body: "This view shows the AWS data flow, the SAM template, and the Strands orchestrator. The public demo uses the local engine. A recorded LocalStack run shows API Gateway, Lambda, DynamoDB, and S3 executing, and unauthenticated calls being rejected. Separately, the FogPulse SAM stack is deployed in a live AWS account in ap-south-1, and its read-only endpoints are public.",
   },
 ];

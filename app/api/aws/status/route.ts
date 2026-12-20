@@ -41,9 +41,28 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    region: process.env.AWS_REGION || "ap-south-1",
+    // Region of the deployed FogPulse CloudFormation stack, not the host runtime's AWS_REGION.
+    region: "ap-south-1",
+    // The public website does not call the AWS API; it runs its simulation locally.
     awsApiConfigured: false,
     endpoint: null,
+    liveDeployment: {
+      deployed: true,
+      stackName: "fogpulse",
+      region: "ap-south-1",
+      apiId: "ei7343idy5",
+      publicReadOnlyEndpoints: [
+        {
+          label: "AWS API (live, read-only)",
+          url: "https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod",
+        },
+        {
+          label: "AWS telemetry, severe fog (live, read-only)",
+          url: "https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod/telemetry?mode=severe",
+        },
+      ],
+      note: "GET / and GET /telemetry open without an API key. The POST endpoints still require an API key.",
+    },
     stack: [
       { service: "Amazon API Gateway", role: "REST front door for /telemetry, /simulate, /reroute, /snapshot" },
       { service: "AWS Lambda", role: "Telemetry ingestion, Monte Carlo cascade, Strands rerouter, S3 archiver" },
@@ -59,7 +78,8 @@ export async function GET() {
     localstack,
     execution: {
       publicApp: "The published app runs the TypeScript engine. Its AWS ledger is a simulated contract trace.",
-      liveAws: "No live AWS account deployment is claimed.",
+      liveAws:
+        "Separately, the FogPulse SAM stack is deployed in a live AWS account in ap-south-1 (Mumbai). Its read-only endpoints are public.",
       localstack: localstack
         ? "A SAM stack was deployed to LocalStack. API Gateway, Lambda, DynamoDB, and S3 executed there. Unauthenticated calls were rejected."
         : "LocalStack execution evidence is not packaged with this build.",
