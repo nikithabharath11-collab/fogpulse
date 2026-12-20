@@ -101,6 +101,38 @@ Resources:
             Method: GET
             Auth:
               ApiKeyRequired: false
+        TelemetryHead:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FogPulseApi
+            Path: /telemetry
+            Method: HEAD
+            Auth:
+              ApiKeyRequired: false
+        RootHead:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FogPulseApi
+            Path: /
+            Method: HEAD
+            Auth:
+              ApiKeyRequired: false
+        TelemetryOptions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FogPulseApi
+            Path: /telemetry
+            Method: OPTIONS
+            Auth:
+              ApiKeyRequired: false
+        RootOptions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FogPulseApi
+            Path: /
+            Method: OPTIONS
+            Auth:
+              ApiKeyRequired: false
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref FogPulseCorridors

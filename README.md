@@ -51,6 +51,8 @@ The two read-only AWS endpoints are public and open in a browser without an API 
 - AWS API root, live Open-Meteo observations and fog data for 12 hubs: https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod
 - AWS telemetry, injected severe North India cold wave: https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod/telemetry?mode=severe
 
+Opened in a web browser, each of these endpoints shows a readable FogPulse page with a table of the fog data for 12 hubs, plus a link to the FogPulse live app. Clients that do not ask for HTML, and any request with `format=json` added to the address, receive the same data as JSON.
+
 The API ID is `ei7343idy5`, with the letter i. `GET /` and `GET /telemetry` need no API key and are throttled at 2 requests per second with a burst of 5. `POST /cascade`, `POST /simulate`, `POST /reroute`, and `POST /snapshot` still require an API key and return HTTP 403 without one. The public GET settings were changed in the API Gateway console, outside CloudFormation; `infrastructure/template.yaml` now describes the same setup, so a stack update from this template keeps the public reads open.
 
 The public website stays separate from that API: it runs its simulation locally, and the AWS ledger it displays is a simulated contract trace. Screenshots of the live stack and of both public responses are in [`submission/evidence/live-aws/`](submission/evidence/live-aws/).

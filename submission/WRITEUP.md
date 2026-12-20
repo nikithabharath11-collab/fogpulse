@@ -41,6 +41,8 @@ The read-only endpoints open without an API key and return HTTP 200 with observa
 - https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod returns live Open-Meteo telemetry.
 - https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod/telemetry?mode=severe returns the injected severe North India cold wave.
 
+Opened in a web browser, each endpoint shows a readable FogPulse page with a table of the fog data for 12 hubs and a link to the FogPulse live app. Clients that do not ask for HTML, and requests with `format=json`, receive the same data as JSON.
+
 The API ID is `ei7343idy5`, with the letter i. The four POST endpoints still return HTTP 403 without an API key. The public GET settings were changed in the API Gateway console, outside CloudFormation; the SAM template in this repository now matches them.
 
 The public site does not call this API. It runs its simulation locally, and the AWS ledger it displays is a simulated contract trace. Screenshots of the live stack and of both public responses are in `submission/evidence/live-aws/`.
