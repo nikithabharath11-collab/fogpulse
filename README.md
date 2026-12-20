@@ -40,6 +40,9 @@ The published web app runs a TypeScript engine with no secrets. The same physics
 - **24-hour radiation-fog time-lapse.** Scrub or play Christmas Eve from 00:00 to 23:00 IST. The curve thickens after midnight, peaks from 04:00 to 08:30 across the Indo-Gangetic plain, and burns off after 10:30, updating visibility, fog overlays, corridor delays, and the safest departure window.
 - **Family Reunion Sync.** Bengaluru, Mumbai, Kolkata, and Lucknow converge on New Delhi for Christmas Eve 20:00 IST. Monte Carlo trials score joint on-time arrival, name the bottleneck traveler, and apply a coordinated Strands reroute.
 - **S3 survival brief and code drawer.** Export the same JSON/Markdown payload archived to `fogpulse-simulation-snapshots`, and inspect the Strands orchestrator and SAM template in the AWS view.
+- **Connection Decision Advisor.** Enter two festive legs, the first leg's current delay, the age of that delay update, and the platform or terminal change time. FogPulse uses the Monte Carlo engine to decide whether to keep the connection, treat it as at risk, or switch to the next service, and it shows the 70% alert threshold plus how a stale or missing delay update lowers confidence.
+- **Bilingual family update.** The decision desk writes a short English and Hindi note with the trip, expected arrival, delay risk, and recommended reroute. Copy it for family waiting at home. FogPulse does not send the message.
+- **Fog stress test.** Raise fog severity to see when the planned connection stops being reliable. The desk lists every plan the Strands rerouting agent considered, why each was chosen or rejected, and the survival probability of each.
 
 ## What the demo shows
 
@@ -131,7 +134,7 @@ npm test
 cd backend && PYTHONPATH=. pytest -q
 ```
 
-The TypeScript tests cover the fog index, slider overrides, Monte Carlo determinism, P90 ≥ P50, the Christmas Eve Kanpur connection collapsing under a severe cold wave while the buffered reroute holds, the 24-hour radiation-fog curve, and Family Reunion Sync joint arrival. The Python tests cover the same physics, cascade, diurnal peak and burn-off, and joint reunion score used by Lambda.
+The TypeScript tests cover the fog index, slider overrides, Monte Carlo determinism, P90 ≥ P50, the Christmas Eve Kanpur connection collapsing under a severe cold wave while the buffered reroute holds, the 24-hour radiation-fog curve, Family Reunion Sync joint arrival, the connection decision advisor, the bilingual family update, and the fog stress test. The Python tests cover the same physics, cascade, diurnal peak and burn-off, joint reunion score, and Strands stress ranking used by Lambda.
 
 ## AI coding tool disclosure
 

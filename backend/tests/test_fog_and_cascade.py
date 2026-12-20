@@ -36,6 +36,18 @@ def test_reunion_joint_arrival_and_coordinated_lift():
     assert result["coordinatedJointProbability"] > result["jointArrivalProbability"]
 
 
+def test_stress_explains_when_the_reroute_is_chosen():
+    from shared.stress import explain_stress
+
+    severity, visibility = _scene()
+    stress = explain_stress(severity, visibility, 160, 11)
+    assert stress["tool"] == "explain_reroute_stress"
+    assert len(stress["curve"]) == 11
+    chosen = [item for item in stress["alternatives"] if item["verdict"] == "chosen"]
+    assert len(chosen) == 1
+    assert chosen[0]["id"] == "reroute"
+
+
 def test_reroute_beats_tight_kanpur_connection():
     severity, visibility = _scene()
     original = simulate_trip(ORIGINAL, severity, visibility, 400, 11)

@@ -24,6 +24,7 @@ from shared.diurnal import project_observation
 from shared.fog_physics import radiation_fog_severity
 from shared.monte_carlo import ORIGINAL, REROUTE, corridor_snapshot, simulate_trip
 from shared.reunion import simulate_reunion
+from shared.stress import explain_stress
 from shared.weather import load_weather
 
 TRACE: list[dict[str, Any]] = []
@@ -103,6 +104,32 @@ def rank_multimodal_reroutes(cascade_json: str, trials: int = 800) -> str:
         f"Reroute survival {reroute['connectionSurvival']:.3f}.",
     )
     return json.dumps({**payload, "reroute": reroute})
+
+
+@tool
+def explain_reroute_stress(cascade_json: str, trials: int = 200) -> str:
+    """Raise fog severity and record which festive plan stays reliable.
+
+    Args:
+        cascade_json: JSON payload containing severity and visibility maps.
+        trials: Monte Carlo trial count for each severity step.
+    """
+    payload = json.loads(cascade_json)
+    stress = explain_stress(payload["severity"], payload["visibility"], max(100, min(400, int(trials))))
+    _trace(
+        "Festive Rerouting Agent",
+        "explain_reroute_stress",
+        (
+            f"Reliable threshold {stress['reliableThreshold']:.2f}. "
+            + (
+                "Reroute stays reliable through severity 100."
+                if stress["breakpointSeverity"] is None
+                else f"Reroute breakpoint {stress['breakpointSeverity']}."
+            )
+        ),
+        {"service": "Lambda", "action": "Invoke"},
+    )
+    return json.dumps({**payload, "stress": stress})
 
 
 @tool
@@ -189,6 +216,7 @@ def _maybe_llm_narration(summary: str) -> str | None:
             compute_radiation_fog_index,
             run_monte_carlo_cascade,
             rank_multimodal_reroutes,
+            explain_reroute_stress,
             sync_family_reunion,
             dynamodb_put_corridor,
             s3_archive_snapshot,
@@ -215,7 +243,8 @@ def run_orchestration(
     fog = compute_radiation_fog_index(telemetry_json=json.dumps(telemetry))
     cascade = run_monte_carlo_cascade(fog_json=fog, trials=trials)
     ranked = rank_multimodal_reroutes(cascade_json=cascade, trials=trials)
-    synced = sync_family_reunion(cascade_json=ranked, trials=min(trials, 400))
+    stressed = explain_reroute_stress(cascade_json=ranked, trials=min(trials, 200))
+    synced = sync_family_reunion(cascade_json=stressed, trials=min(trials, 400))
     stored = dynamodb_put_corridor(cascade_json=synced)
     payload = json.loads(stored)
     snapshot = {
@@ -229,6 +258,7 @@ def run_orchestration(
         "fog": payload["fog"],
         "original": payload["original"],
         "reroute": payload["reroute"],
+        "stress": payload.get("stress"),
         "reunion": payload["reunion"],
     }
     archive = s3_archive_snapshot(cascade_json=json.dumps(snapshot), run_id=run_id)
@@ -245,6 +275,7 @@ def run_orchestration(
         "fog": payload["fog"],
         "original": payload["original"],
         "reroute": payload["reroute"],
+        "stress": payload.get("stress"),
         "reunion": payload["reunion"],
         "archive": json.loads(archive),
         "snapshot": snapshot,

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AgentTrace } from "@/components/AgentTrace";
 import { AwsView } from "@/components/AwsView";
+import { DecisionDesk } from "@/components/DecisionDesk";
 import { DelayChart } from "@/components/DelayChart";
 import { FogTimeline } from "@/components/FogTimeline";
 import { IndiaFogMap } from "@/components/IndiaFogMap";
@@ -11,7 +12,7 @@ import { HUBS, HUB_BY_ID } from "@/lib/hubs";
 import { FESTIVE_TRIPS } from "@/lib/trips";
 import type { HubId, SimulationResponse, WeatherMode } from "@/lib/types";
 
-type Tab = "corridor" | "trip" | "reunion" | "aws";
+type Tab = "corridor" | "trip" | "desk" | "reunion" | "aws";
 
 export function FogPulseApp() {
   const [tab, setTab] = useState<Tab>("corridor");
@@ -98,6 +99,7 @@ export function FogPulseApp() {
         <nav className="tabs" aria-label="FogPulse views">
           <button className={tab === "corridor" ? "active" : ""} onClick={() => setTab("corridor")}>Fog corridor</button>
           <button className={tab === "trip" ? "active" : ""} onClick={() => setTab("trip")}>Festive reroute</button>
+          <button className={tab === "desk" ? "active" : ""} onClick={() => setTab("desk")}>Decision desk</button>
           <button className={tab === "reunion" ? "active" : ""} onClick={() => setTab("reunion")}>Family reunion</button>
           <button className={tab === "aws" ? "active" : ""} onClick={() => setTab("aws")}>AWS telemetry</button>
         </nav>
@@ -288,6 +290,8 @@ export function FogPulseApp() {
           </article>
         </section>
       ) : null}
+
+      {tab === "desk" && result ? <DecisionDesk key={trip.id} result={result} trip={trip} /> : null}
 
       {tab === "reunion" && result ? <ReunionPanel reunion={result.reunion} hourIst={result.hourIst} /> : null}
 

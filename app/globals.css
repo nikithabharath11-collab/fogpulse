@@ -50,6 +50,24 @@ button.danger { background: #3a1820; border-color: #7f3040; }
 .reunion-list li { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; }
 .reunion-list li.bottleneck { border-color: #7f3040; background: rgba(251, 113, 133, 0.08); }
 .reunion-list span, .reunion-list em { color: var(--muted); }
+.advisor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.advisor-grid input, .family-note {
+  width: 100%;
+  background: #101a2b;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.6rem;
+}
+.reason-list { color: var(--muted); padding-left: 18px; }
+.reason-list li { margin: 6px 0; }
+.family-note { white-space: pre-wrap; min-height: 148px; font-family: var(--font-sans), sans-serif; }
+.stress-curve { display: flex; align-items: end; gap: 6px; height: 120px; margin-top: 12px; }
+.stress-col { flex: 1; display: flex; align-items: end; justify-content: center; gap: 2px; height: 100%; position: relative; padding-bottom: 16px; }
+.stress-bar { width: 42%; border-radius: 4px 4px 0 0; }
+.stress-bar.planned { background: #e7c27a; }
+.stress-bar.recommended { background: #34d399; }
+.stress-col span { position: absolute; bottom: 0; color: var(--muted); font-size: 0.68rem; }
 
 .shell { width: min(1440px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 60px; }
 .topbar {
@@ -137,6 +155,6 @@ body { overflow-x: hidden; }
 code { color: var(--ice); }
 
 @media (max-width: 1100px) {
-  .layout, .trip-layout, .metrics, .arch, .aws-hero, .aws-grid, .topbar { grid-template-columns: 1fr; display: grid; }
+  .layout, .trip-layout, .metrics, .arch, .aws-hero, .aws-grid, .topbar, .advisor-grid { grid-template-columns: 1fr; display: grid; }
   .topbar { align-items: start; }
 }
