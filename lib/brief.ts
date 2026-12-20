@@ -20,10 +20,11 @@ export interface SurvivalBrief {
   corridors: SimulationResponse["corridors"];
 }
 
-let lastBrief: SurvivalBrief | null = null;
+const MAX_BRIEFS = 200;
+const briefs = new Map<string, SurvivalBrief>();
 
-export function rememberBrief(result: SimulationResponse): SurvivalBrief {
-  lastBrief = {
+export function buildBrief(result: SimulationResponse): SurvivalBrief {
+  return {
     bucket: "fogpulse-simulation-snapshots",
     key: result.snapshotKey,
     contentType: "application/json",
@@ -41,11 +42,26 @@ export function rememberBrief(result: SimulationResponse): SurvivalBrief {
     bottlenecks: result.bottlenecks,
     corridors: result.corridors,
   };
-  return lastBrief;
 }
 
-export function getLastBrief(): SurvivalBrief | null {
-  return lastBrief;
+export function rememberBrief(visitorId: string, result: SimulationResponse): SurvivalBrief {
+  const brief = buildBrief(result);
+  if (briefs.size >= MAX_BRIEFS && !briefs.has(visitorId)) {
+    const oldest = briefs.keys().next().value;
+    if (oldest) briefs.delete(oldest);
+  }
+  briefs.delete(visitorId);
+  briefs.set(visitorId, brief);
+  return brief;
+}
+
+export function getBriefForVisitor(visitorId: string | null): SurvivalBrief | null {
+  if (!visitorId) return null;
+  return briefs.get(visitorId) ?? null;
+}
+
+export function resetBriefs(): void {
+  briefs.clear();
 }
 
 export function briefMarkdown(brief: SurvivalBrief): string {

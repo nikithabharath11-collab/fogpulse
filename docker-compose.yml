@@ -5,12 +5,15 @@ services:
     ports:
       - "4566:4566"
     environment:
-      SERVICES: lambda,apigateway,dynamodb,s3,iam,sts
+      SERVICES: lambda,apigateway,dynamodb,s3,iam,sts,cloudformation,logs
+      LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT: "120"
+      LAMBDA_DOCKER_NETWORK: tmp-b9b6b2c9bb3d3355_default
       DEFAULT_REGION: ap-south-1
       AWS_DEFAULT_REGION: ap-south-1
       DEBUG: "0"
     volumes:
       - ./scripts/localstack-init.sh:/etc/localstack/init/ready.d/init.sh
+      - /var/run/docker.sock:/var/run/docker.sock
       - localstack-data:/var/lib/localstack
 
 volumes:

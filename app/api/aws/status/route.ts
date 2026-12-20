@@ -3,6 +3,18 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { getAwsLedger } from "@/lib/engine";
 
+interface LocalStackEvidence {
+  environment: string;
+  simulate: {
+    engine: string;
+    strands: boolean;
+    originalSurvival: number;
+    rerouteSurvival: number;
+    archive: { status: string; bucket: string; key: string };
+    trace: Array<{ agent: string; tool: string; detail: string }>;
+  };
+}
+
 export const dynamic = "force-dynamic";
 
 export async function GET() {
@@ -17,6 +29,15 @@ export async function GET() {
     strands = await readFile(path.join(process.cwd(), "backend", "agents", "strands_orchestrator.py"), "utf8");
   } catch {
     strands = "Strands orchestrator is packaged at backend/agents/strands_orchestrator.py.";
+  }
+
+  let localstack: LocalStackEvidence | null = null;
+  try {
+    localstack = JSON.parse(
+      await readFile(path.join(process.cwd(), "submission", "evidence", "localstack-simulate.json"), "utf8"),
+    ) as LocalStackEvidence;
+  } catch {
+    localstack = null;
   }
 
   return NextResponse.json({
@@ -35,5 +56,13 @@ export async function GET() {
     ledger: getAwsLedger(),
     template,
     strands,
+    localstack,
+    execution: {
+      publicApp: "The published app runs the TypeScript engine. Its AWS ledger is a simulated contract trace.",
+      liveAws: "No live AWS account deployment is claimed.",
+      localstack: localstack
+        ? "A SAM stack was deployed to LocalStack. API Gateway, Lambda, DynamoDB, and S3 executed there. Unauthenticated calls were rejected."
+        : "LocalStack execution evidence is not packaged with this build.",
+    },
   });
 }

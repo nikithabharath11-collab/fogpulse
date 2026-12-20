@@ -55,9 +55,13 @@ export function DecisionDesk({ result, trip }: { result: SimulationResponse; tri
   );
 
   async function copyFamilyUpdate() {
-    await navigator.clipboard.writeText(family.combined);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1600);
+    try {
+      await navigator.clipboard.writeText(family.combined);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
   }
 
   return (

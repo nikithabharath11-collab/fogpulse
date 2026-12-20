@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { briefMarkdown, getLastBrief } from "@/lib/brief";
+import { briefMarkdown, getBriefForVisitor } from "@/lib/brief";
+import { readVisitorId } from "@/lib/visitor";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const brief = getLastBrief();
+  const brief = getBriefForVisitor(readVisitorId(request));
   if (!brief) {
     return NextResponse.json({ error: "Run a simulation before exporting the survival brief." }, { status: 404 });
   }

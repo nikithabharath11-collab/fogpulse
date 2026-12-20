@@ -1,0 +1,85 @@
+{
+  "environment": "LocalStack 4.3, not a live AWS account",
+  "stack": "fogpulse",
+  "region": "ap-south-1",
+  "unauthenticatedSimulate": "403 Forbidden",
+  "simulate": {
+    "engine": "aws-sam",
+    "strands": true,
+    "originalSurvival": 0.0,
+    "rerouteSurvival": 0.995,
+    "archive": {
+      "status": "ok",
+      "bucket": "fogpulse-simulation-snapshots-000000000000",
+      "key": "snapshots/fp-1797742298.json"
+    },
+    "trace": [
+      {
+        "agent": "Fog Physics Analyst",
+        "tool": "fetch_hub_telemetry",
+        "detail": "Injected severe North India cold wave",
+        "aws": {
+          "service": "Open-Meteo",
+          "action": "GET"
+        }
+      },
+      {
+        "agent": "Fog Physics Analyst",
+        "tool": "compute_radiation_fog_index",
+        "detail": "Scored 12 hubs.",
+        "aws": null
+      },
+      {
+        "agent": "Cascade Graph Simulator",
+        "tool": "run_monte_carlo_cascade",
+        "detail": "200 trials. Original survival 0.000.",
+        "aws": {
+          "service": "Lambda",
+          "action": "Invoke"
+        }
+      },
+      {
+        "agent": "Festive Rerouting Agent",
+        "tool": "rank_multimodal_reroutes",
+        "detail": "Reroute survival 0.995.",
+        "aws": null
+      },
+      {
+        "agent": "Festive Rerouting Agent",
+        "tool": "explain_reroute_stress",
+        "detail": "Reliable threshold 0.80. Reroute stays reliable through severity 100.",
+        "aws": {
+          "service": "Lambda",
+          "action": "Invoke"
+        }
+      },
+      {
+        "agent": "Festive Rerouting Agent",
+        "tool": "sync_family_reunion",
+        "detail": "Joint arrival 0.090 \u2192 coordinated 0.895. Bottleneck lko.",
+        "aws": {
+          "service": "Lambda",
+          "action": "Invoke"
+        }
+      },
+      {
+        "agent": "Festive Rerouting Agent",
+        "tool": "dynamodb_put_corridor",
+        "detail": "PutItem 12 hub snapshots into FogPulseCorridors.",
+        "aws": {
+          "service": "DynamoDB",
+          "action": "PutItem"
+        }
+      },
+      {
+        "agent": "Festive Rerouting Agent",
+        "tool": "s3_archive_snapshot",
+        "detail": "PutObject s3://fogpulse-simulation-snapshots-000000000000/snapshots/fp-1797742298.json",
+        "aws": {
+          "service": "S3",
+          "action": "PutObject"
+        }
+      }
+    ]
+  }
+}

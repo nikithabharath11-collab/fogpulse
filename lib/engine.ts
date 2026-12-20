@@ -1,4 +1,3 @@
-import { rememberBrief } from "./brief";
 import { currentIstHour, fogBeltMean, normalizeHour, projectObservations, safestDepartureWindow } from "./diurnalFog";
 import { applySeverityOverrides, assessHub, severityMap } from "./fogPhysics";
 import { simulateNetwork, simulateTrip, visibilityMap, clampTrials, DEFAULT_SEED } from "./monteCarlo";
@@ -203,7 +202,6 @@ export async function runSimulation(request: SimulationRequest): Promise<Simulat
     reunion,
     snapshotKey,
   };
-  rememberBrief(response);
   return response;
 }
 

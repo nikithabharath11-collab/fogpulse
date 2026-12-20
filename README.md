@@ -33,7 +33,9 @@ flowchart LR
   A2 --> A3[Festive Rerouting Agent]
 ```
 
-The published web app runs a TypeScript engine with no secrets. `POST /api/simulate` validates the request, rate-limits callers, and always uses that local engine, so anonymous visitors cannot trigger Lambda, DynamoDB, or S3. The same physics and cascade also ship as Python Lambdas. The SAM API requires an API key.
+The published web app runs a TypeScript engine with no secrets. `POST /api/simulate` validates the request, rate-limits callers, and always uses that local engine, so anonymous visitors cannot trigger Lambda, DynamoDB, or S3. Each browser gets its own survival-brief export. The same physics and cascade also ship as Python Lambdas. The SAM API requires an API key.
+
+There is no live AWS account deployment behind the public site. The AWS view shows the architecture, the SAM template, and the Strands orchestrator, and it labels the public run's AWS ledger as simulated. A LocalStack rehearsal of the SAM stack is recorded in `submission/evidence/`: API Gateway rejected calls without an API key, the Strands Lambda ran, DynamoDB stored 12 hub snapshots, and S3 stored the snapshot objects.
 
 ## Standout features
 
@@ -53,8 +55,8 @@ The published web app runs a TypeScript engine with no secrets. `POST /api/simul
 - Chaos controls: live weather, Dec 20 fallback, a severe cold-wave injection (fog-belt visibility under 50 m), and per-hub severity sliders.
 - 800-trial Monte Carlo propagation with P50/P90 delay, connection-survival probability, delay histogram, and bottleneck ranking.
 - Festive trips such as New Delhi → Kanpur → Bengaluru on 24 Dec, plus a Strands reroute that replaces the tight Kanpur flight with a buffered Delhi–Bengaluru trunk.
-- A multi-agent trace of tool calls, DynamoDB reads/writes, and S3 snapshot keys.
-- An AWS architecture and telemetry view, including the SAM template.
+- A multi-agent trace of tool calls. On the public site those DynamoDB and S3 entries are simulated contract traces.
+- An AWS architecture view with the data flow, SAM template, Strands orchestrator, and the recorded LocalStack execution.
 
 ## AWS services and open-source tools
 
@@ -135,7 +137,7 @@ The TypeScript tests cover the fog index, slider overrides, Monte Carlo determin
 
 ## AI coding tool disclosure
 
-This repository was built with an AI coding assistant (Cursor / Grok) for Winter Hacks. The assistant scaffolded the web app, simulation engine, SAM template, Strands orchestrator, tests, and this README. A human remains responsible for the submission, the demo, and any later edits. No private credentials are stored in the repo.
+This repository was built with AI coding tools: Grok Build and a Cursor cloud agent. The assistant scaffolded the web app, simulation engine, SAM template, Strands orchestrator, tests, and this README. A human remains responsible for the submission, the demo, and any later edits. No private credentials are stored in the repo.
 
 ## License
 

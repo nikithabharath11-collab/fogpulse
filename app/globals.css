@@ -172,6 +172,8 @@ select { width: 100%; max-width: 100%; background: #101a2b; color: var(--text); 
 .aws-hero, .aws-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 14px; }
 .aws-view article, .engine-badge { padding: 16px; }
 .arch { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.flow-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+.flow-list li { margin: 6px 0; }
 .arch-node { background: #101a2b; border: 1px solid var(--line); border-radius: 16px; padding: 14px; min-height: 92px; }
 .arch-node span, .engine-badge em, .engine-badge span { display: block; color: var(--muted); margin-top: 6px; }
 .roster, .ledger { list-style: none; padding: 0; display: grid; gap: 8px; }

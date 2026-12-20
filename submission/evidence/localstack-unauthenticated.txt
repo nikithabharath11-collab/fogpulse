@@ -1,0 +1,11 @@
+LocalStack SAM rehearsal 2026-12-20T04:51:35Z
+API id: dhxcdjmqk0
+Stack: fogpulse
+
+POST /simulate without API key
+{"message": "Forbidden"}
+HTTP 403
+
+GET /telemetry?mode=severe without API key
+{"message": "Forbidden"}
+HTTP 403
