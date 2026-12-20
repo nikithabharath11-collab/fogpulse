@@ -5,6 +5,8 @@ FogPulse models India's December–January travel network as a directed dependen
 Built for **Winter Hacks (Bharat Builds on AWS)**. Theme: winter and the festive season.
 
 - Live app: https://fogpulse.apps.grok.bot
+- AWS API (live, read-only): https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod
+- AWS telemetry, severe fog (live, read-only): https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod/telemetry?mode=severe
 - Demo video (2:36, unlisted on YouTube): https://youtu.be/g6rByT0MhA8
 - Write-up: [submission/WRITEUP.md](submission/WRITEUP.md)
 - Development commit history (12 commits, Dec 19–20, 2026): [`development-history`](https://github.com/nikithabharath11-collab/fogpulse/tree/development-history)
@@ -38,9 +40,22 @@ flowchart LR
   A2 --> A3[Festive Rerouting Agent]
 ```
 
-The published web app runs a TypeScript engine with no secrets. `POST /api/simulate` validates the request, rate-limits callers, and always uses that local engine, so anonymous visitors cannot trigger Lambda, DynamoDB, or S3. Each browser gets its own survival-brief export. The same physics and cascade also ship as Python Lambdas. The SAM API requires an API key.
+The published web app runs a TypeScript engine with no secrets. `POST /api/simulate` validates the request, rate-limits callers, and always uses that local engine, so anonymous visitors cannot trigger Lambda, DynamoDB, or S3. Each browser gets its own survival-brief export. The same physics and cascade also ship as Python Lambdas. On the SAM API, the POST routes require an API key, while the read-only GET routes are public.
 
-There is no live AWS account deployment behind the public site. The AWS view shows the architecture, the SAM template, and the Strands orchestrator, and it labels the public run's AWS ledger as simulated. A LocalStack rehearsal of the SAM stack is recorded in `submission/evidence/`: API Gateway rejected calls without an API key, the Strands Lambda ran, DynamoDB stored 12 hub snapshots, and S3 stored the snapshot objects.
+The AWS view shows the architecture, the SAM template, and the Strands orchestrator, and it labels the public run's AWS ledger as simulated.
+
+The SAM stack `fogpulse` is deployed in a live AWS account in `ap-south-1` (Mumbai) and is `CREATE_COMPLETE`. It created API Gateway (API ID `ei7343idy5`), four Lambda functions (`fogpulse-telemetry`, `fogpulse-cascade`, `fogpulse-strands-rerouter`, and `fogpulse-snapshot`), the DynamoDB table `FogPulseCorridors`, and the S3 bucket `fogpulse-simulation-snapshots-470914318399`.
+
+The two read-only AWS endpoints are public and open in a browser without an API key:
+
+- AWS API root, live Open-Meteo observations and fog data for 12 hubs: https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod
+- AWS telemetry, injected severe North India cold wave: https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod/telemetry?mode=severe
+
+The API ID is `ei7343idy5`, with the letter i. `GET /` and `GET /telemetry` need no API key and are throttled at 2 requests per second with a burst of 5. `POST /cascade`, `POST /simulate`, `POST /reroute`, and `POST /snapshot` still require an API key and return HTTP 403 without one. The public GET settings were changed in the API Gateway console, outside CloudFormation; `infrastructure/template.yaml` now describes the same setup, so a stack update from this template keeps the public reads open.
+
+The public website stays separate from that API: it runs its simulation locally, and the AWS ledger it displays is a simulated contract trace. Screenshots of the live stack and of both public responses are in [`submission/evidence/live-aws/`](submission/evidence/live-aws/).
+
+Before the live deployment, the same SAM stack was rehearsed on LocalStack. That earlier rehearsal is recorded in `submission/evidence/`: API Gateway rejected calls without an API key, the Strands Lambda ran, DynamoDB stored 12 hub snapshots, and S3 stored the snapshot objects.
 
 ## Standout features
 
@@ -77,7 +92,7 @@ There is no live AWS account deployment behind the public site. The AWS view sho
 | Open-Meteo | Keyless live weather |
 | Next.js, React, TypeScript | Web app and local API |
 
-Region for a real deploy: `ap-south-1`.
+Deployed region: `ap-south-1` (Mumbai).
 
 ## Radiation fog index
 
@@ -103,7 +118,7 @@ npm run build
 npm start
 ```
 
-The public web route does not forward simulation requests to API Gateway. Call the SAM API directly with its API key when you want the Lambda path.
+The public web route does not forward simulation requests to API Gateway. To use the Lambda path, open the public read-only AWS endpoints above, or call the POST routes of the SAM API directly with an API key.
 
 ## Run the AWS stack locally
 

@@ -29,7 +29,7 @@ Resources:
         ApiKeyRequired: true
         UsagePlan:
           CreateUsagePlan: PER_API
-          Description: API key required. Anonymous callers cannot invoke FogPulse Lambdas.
+          Description: API key required for POST /cascade, /simulate, /reroute, and /snapshot. GET / and GET /telemetry are public.
           Throttle:
             BurstLimit: 5
             RateLimit: 2
@@ -40,6 +40,12 @@ Resources:
         AllowMethods: "'GET,POST,OPTIONS'"
         AllowHeaders: "'Content-Type,X-Api-Key'"
         AllowOrigin: "'*'"
+      # Stage-level throttling also covers the public GET methods, which use no API key.
+      MethodSettings:
+        - ResourcePath: "/*"
+          HttpMethod: "*"
+          ThrottlingRateLimit: 2
+          ThrottlingBurstLimit: 5
 
   FogPulseCorridors:
     Type: AWS::DynamoDB::Table
@@ -85,6 +91,16 @@ Resources:
             RestApiId: !Ref FogPulseApi
             Path: /telemetry
             Method: GET
+            Auth:
+              ApiKeyRequired: false
+        Root:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FogPulseApi
+            Path: /
+            Method: GET
+            Auth:
+              ApiKeyRequired: false
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref FogPulseCorridors

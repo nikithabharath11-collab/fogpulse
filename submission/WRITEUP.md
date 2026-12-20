@@ -1,6 +1,8 @@
 # FogPulse
 
 Live app: https://fogpulse.apps.grok.bot
+AWS API (live, read-only): https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod
+AWS telemetry, severe fog (live, read-only): https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod/telemetry?mode=severe
 Public repository: https://github.com/nikithabharath11-collab/fogpulse (full 12-commit history on branch [`development-history`](https://github.com/nikithabharath11-collab/fogpulse/tree/development-history))
 Demo video (2:36, unlisted on YouTube): https://youtu.be/g6rByT0MhA8
 
@@ -27,12 +29,23 @@ The public site runs the TypeScript engine. `POST /api/simulate` validates the r
 The AWS design is a SAM stack in `infrastructure/template.yaml`:
 
 1. Open-Meteo weather enters the telemetry Lambda, which scores radiation fog.
-2. API Gateway accepts `/telemetry`, `/cascade`, `/simulate`, `/reroute`, and `/snapshot` only with an API key.
+2. API Gateway serves `GET /` and `GET /telemetry` without an API key, throttled at 2 requests per second with a burst of 5. `POST /cascade`, `POST /simulate`, `POST /reroute`, and `POST /snapshot` require an API key.
 3. Lambda runs the cascade and the Strands orchestrator in `backend/agents/strands_orchestrator.py`.
 4. The festive rerouting agent writes hub snapshots to DynamoDB table `FogPulseCorridors`.
 5. The snapshot Lambda archives each run to S3 bucket `fogpulse-simulation-snapshots`.
 
-There is no live AWS account deployment behind the public site. The public AWS ledger is a simulated contract trace. The same SAM stack was deployed to LocalStack, and that rehearsal is recorded in `submission/evidence/`:
+The stack is deployed in a live AWS account. CloudFormation stack `fogpulse` in `ap-south-1` (Mumbai) is `CREATE_COMPLETE`, with API Gateway (API ID `ei7343idy5`), the four Lambda functions, DynamoDB table `FogPulseCorridors`, and S3 bucket `fogpulse-simulation-snapshots-470914318399`.
+
+The read-only endpoints open without an API key and return HTTP 200 with observations and fog data for 12 hubs:
+
+- https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod returns live Open-Meteo telemetry.
+- https://ei7343idy5.execute-api.ap-south-1.amazonaws.com/prod/telemetry?mode=severe returns the injected severe North India cold wave.
+
+The API ID is `ei7343idy5`, with the letter i. The four POST endpoints still return HTTP 403 without an API key. The public GET settings were changed in the API Gateway console, outside CloudFormation; the SAM template in this repository now matches them.
+
+The public site does not call this API. It runs its simulation locally, and the AWS ledger it displays is a simulated contract trace. Screenshots of the live stack and of both public responses are in `submission/evidence/live-aws/`.
+
+Before the live deployment, the same SAM stack was rehearsed on LocalStack, and that earlier rehearsal is recorded in `submission/evidence/`:
 
 - Calls without an API key returned HTTP 403.
 - The Strands rerouter Lambda returned original survival 0.0% and reroute survival 99.5%.
