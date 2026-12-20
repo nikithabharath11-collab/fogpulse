@@ -1,0 +1,18 @@
+[
+    {
+        "name": "fogpulse-snapshot",
+        "runtime": "python3.12"
+    },
+    {
+        "name": "fogpulse-cascade",
+        "runtime": "python3.12"
+    },
+    {
+        "name": "fogpulse-telemetry",
+        "runtime": "python3.12"
+    },
+    {
+        "name": "fogpulse-strands-rerouter",
+        "runtime": "python3.12"
+    }
+]

@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# next
+.next/
+out/
+next-env.d.ts
+
+# env and secrets
+.env
+.env.*
+!.env.example
+
+# aws / localstack
+.aws-sam/
+samconfig.toml.bak
+.localstack/
+volume/
+
+# local submission archive; the zip is generated beside the repo materials
+submission/*.zip
+
+# logs and os
+npm-debug.log*
+.DS_Store
+*.log
+coverage/
+.turbo/

@@ -1,0 +1,41 @@
+{
+    "Items": [
+        {
+            "corridorId": {
+                "S": "HUB#LKO"
+            },
+            "severity": {
+                "N": "95"
+            },
+            "recordType": {
+                "S": "LATEST"
+            }
+        },
+        {
+            "corridorId": {
+                "S": "HUB#ATQ"
+            },
+            "severity": {
+                "N": "97"
+            },
+            "recordType": {
+                "S": "LATEST"
+            }
+        },
+        {
+            "corridorId": {
+                "S": "HUB#IXC"
+            },
+            "severity": {
+                "N": "95"
+            },
+            "recordType": {
+                "S": "LATEST"
+            }
+        }
+    ],
+    "Count": 12,
+    "ScannedCount": 12,
+    "ConsumedCapacity": null,
+    "NextToken": "eyJFeGNsdXNpdmVTdGFydEtleSI6IG51bGwsICJib3RvX3RydW5jYXRlX2Ftb3VudCI6IDN9"
+}
